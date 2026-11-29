@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>KS Meat Mart — Counter Calculator</title>
+  <style>
+    /* =========================================================================
+       KS MEAT MART — COUNTER CALCULATOR STYLES
+       100% Offline, Zero External Dependencies, High-Contrast Mobile-First UI
+       ========================================================================= */
+    :root {
+      --crimson-900: #7f1d1d;
+      --crimson-800: #991b1b;
+      --crimson-700: #b91c1c;
+      --crimson-600: #dc2626;
+      --crimson-100: #fee2e2;
+      --crimson-50:  #fef2f2;
+
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50:  #ecfdf5;
+
+      --amber-800:   #92400e;
+      --amber-100:   #fef3c7;
+      --amber-50:    #fffbeb;
+
+      --slate-900:   #0f172a;
+      --slate-800:   #1e293b;
+      --slate-700:   #334155;
+      --slate-600:   #475569;
+      --slate-500:   #64748b;
+      --slate-400:   #94a3b8;
+      --slate-300:   #cbd5e1;
+      --slate-200:   #e2e8f0;
+      --slate-100:   #f1f5f9;
+      --slate-50:    #f8fafc;
+
+      --white:       #ffffff;
+      --bg-page:     #f3f4f6;
+      --radius-lg:   16px;
+      --radius-md:   12px;
+      --radius-sm:   8px;
+      --shadow-sm:   0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md:   0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--slate-900);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.4;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------------- HEADER ---------------- */
+    .app-header {
+      background: linear-gradient(135deg, var(--crimson-900) 0%, var(--crimson-700) 100%);
+      color: var(--white);
+      padding: 14px 16px;
+      box-shadow: 0 3px 10px rgba(127, 29, 29, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      margin: 1px 0 0 0;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 500;
+    }
+
+    .header-bill-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: var(--white);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .header-bill-pill:hover, .header-bill-pill:active {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .pill-count {
+      background: var(--white);
+      color: var(--crimson-800);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    /* ---------------- LAYOUT ---------------- */
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 12px 40px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .app-container {
+        padding: 20px 20px 48px;
+        grid-template-columns: 1.25fr 0.95fr;
+        gap: 20px;
+      }
+      .bill-column {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .calc-column, .bill-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* ---------------- CARDS ---------------- */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--slate-800);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* ---------------- PRESETS ---------------- */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .preset-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .preset-chip {
+      appearance: none;
+      background: var(--slate-50);
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 10px 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 58px;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--crimson-600);
+      background: var(--crimson-50);
+    }
+
+    .preset-chip.active {
+      border-color: var(--crimson-700);
+      background: var(--crimson-50);
+      box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.15);
+    }
+
+    .preset-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      line-height: 1.2;
+    }
+
+    .preset-rate {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--crimson-700);
+    }
+
+    /* Edit Rates Panel */
+    .edit-rates-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--slate-300);
+      display: none;
+    }
+
+    .edit-rates-panel.open {
+      display: block;
+    }
+
+    .edit-rate-row {
+      display: grid;
+      grid-template-columns: 1fr 105px 40px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .edit-rate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* ---------------- TABS ---------------- */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--slate-100);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      padding: 11px 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--slate-600);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 50px;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .tab-btn .tab-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .tab-btn.active {
+      background: var(--crimson-700);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(185, 28, 28, 0.3);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* ---------------- INPUTS & LABELS ---------------- */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+
+    .selected-item-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--crimson-100);
+      color: var(--crimson-800);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix, .input-suffix {
+      position: absolute;
+      font-weight: 800;
+      color: var(--slate-500);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    .input-prefix {
+      left: 14px;
+    }
+
+    .input-suffix {
+      right: 14px;
+      font-size: 0.88rem;
+    }
+
+    .num-input, .text-input {
+      width: 100%;
+      height: 52px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-900);
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 0 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input {
+      height: 44px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .num-input.compact {
+      height: 44px;
+      font-size: 1rem;
+    }
+
+    .num-input.has-prefix {
+      padding-left: 34px;
+    }
+
+    .num-input.has-suffix {
+      padding-right: 48px;
+    }
+
+    .num-input.has-clear {
+      padding-right: 42px;
+    }
+
+    .num-input:focus, .text-input:focus {
+      border-color: var(--crimson-600);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    .input-clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--slate-100);
+      color: var(--slate-600);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-clear-btn:hover {
+      background: var(--slate-200);
+      color: var(--slate-900);
+    }
+
+    .two-col-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Quick-Tap Chips */
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .q-chip {
+      appearance: none;
+      border: 1.5px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--slate-800);
+      border-radius: 10px;
+      padding: 9px 12px;
+      min-height: 42px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1 0 auto;
+      text-align: center;
+      transition: all 0.12s ease;
+    }
+
+    .q-chip:hover {
+      border-color: var(--crimson-600);
+      background: var(--crimson-50);
+      color: var(--crimson-800);
+    }
+
+    .q-chip:active {
+      transform: scale(0.97);
+    }
+
+    /* Unit Segmented Toggle (Tab 3) */
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--slate-100);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .unit-btn.active {
+      background: var(--white);
+      color: var(--crimson-800);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ---------------- RESULT DISPLAY BOXES ---------------- */
+    .result-box {
+      background: linear-gradient(180deg, var(--crimson-50) 0%, #fff 100%);
+      border: 2px solid var(--crimson-200, #fecaca);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .result-box.emerald {
+      background: linear-gradient(180deg, var(--emerald-50) 0%, #fff 100%);
+      border-color: #a7f3d0;
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-600);
+      margin-bottom: 4px;
+    }
+
+    .result-main {
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: var(--crimson-800);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .result-box.emerald .result-main {
+      color: var(--emerald-800);
+    }
+
+    .result-sub {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--slate-600);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .result-sub strong {
+      color: var(--slate-900);
+    }
+
+    /* Tab 3 Rate Finder Grid */
+    .finder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .finder-card {
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .finder-card.highlight {
+      grid-column: span 2;
+      background: var(--crimson-50);
+      border-color: #fecaca;
+    }
+
+    .finder-card.primary-kg {
+      grid-column: span 2;
+      background: var(--emerald-50);
+      border-color: #a7f3d0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .finder-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate-600);
+      margin-bottom: 3px;
+    }
+
+    .finder-value {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--slate-900);
+      line-height: 1.15;
+    }
+
+    .finder-card.highlight .finder-value {
+      color: var(--crimson-800);
+      font-size: 1.85rem;
+    }
+
+    .finder-card.primary-kg .finder-value {
+      color: var(--emerald-800);
+      font-size: 1.75rem;
+    }
+
+    .finder-note {
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* ---------------- BUTTONS ---------------- */
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 48px;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--crimson-700);
+      color: var(--white);
+      width: 100%;
+      margin-top: 12px;
+      box-shadow: 0 3px 8px rgba(185, 28, 28, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--crimson-800);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-700);
+      color: var(--white);
+      width: 100%;
+      margin-top: 12px;
+      box-shadow: 0 3px 8px rgba(4, 120, 87, 0.22);
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-800);
+    }
+
+    .btn-secondary {
+      background: var(--slate-100);
+      color: var(--slate-800);
+      border: 1.5px solid var(--slate-300);
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--slate-200);
+    }
+
+    .btn-danger-outline {
+      background: var(--white);
+      color: var(--crimson-700);
+      border: 1.5px solid #fecaca;
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--crimson-50);
+    }
+
+    .btn-icon-del {
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 9px;
+      background: var(--crimson-50);
+      color: var(--crimson-700);
+      border: 1px solid #fecaca;
+      font-size: 1.15rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-del:hover {
+      background: var(--crimson-100);
+    }
+
+    /* ---------------- BILL LIST ---------------- */
+    .bill-empty {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--slate-500);
+      background: var(--slate-50);
+      border: 1.5px dashed var(--slate-300);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .bill-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .bill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+    }
+
+    .bill-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bill-row-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bill-row-meta {
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .bill-row-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .bill-row-price {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--slate-900);
+    }
+
+    .bill-summary {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 2px solid var(--slate-200);
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--slate-600);
+    }
+
+    .grand-total-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding: 12px 14px;
+      background: var(--slate-900);
+      color: var(--white);
+      border-radius: var(--radius-md);
+    }
+
+    .grand-total-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-300);
+    }
+
+    .grand-total-value {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    /* Inline Confirmation Bar (No native confirm()!) */
+    .confirm-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--amber-50);
+      border: 1.5px solid #fcd34d;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .confirm-bar.open {
+      display: flex;
+    }
+
+    .confirm-text {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--amber-800);
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ---------------- CHANGE CALCULATOR ---------------- */
+    .change-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-200);
+    }
+
+    .change-result {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+    }
+
+    .change-result.neutral {
+      background: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .change-result.return {
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+      border: 1.5px solid #6ee7b7;
+    }
+
+    .change-result.due {
+      background: var(--crimson-100);
+      color: var(--crimson-800);
+      border: 1.5px solid #fca5a5;
+    }
+
+    .change-amount {
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    .bill-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* ---------------- TOAST NOTIFICATION ---------------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--slate-900);
+      color: var(--white);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------------- PRINT RECEIPT STYLES ---------------- */
+    .print-receipt {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #000;
+      }
+      .app-header, .app-container, .toast {
+        display: none !important;
+      }
+      .print-receipt {
+        display: block !important;
+        max-width: 80mm;
+        margin: 0 auto;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 13px;
+        line-height: 1.4;
+        color: #000;
+      }
+      .print-receipt h2 {
+        margin: 0 0 4px;
+        text-align: center;
+        font-size: 18px;
+      }
+      .print-receipt .pr-center {
+        text-align: center;
+      }
+      .print-receipt hr {
+        border: none;
+        border-top: 1px dashed #000;
+        margin: 8px 0;
+      }
+      .print-receipt table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .print-receipt th, .print-receipt td {
+        padding: 3px 0;
+        text-align: left;
+      }
+      .print-receipt td.num, .print-receipt th.num {
+        text-align: right;
+      }
+      .print-receipt .pr-total {
+        font-size: 16px;
+        font-weight: bold;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Crisp inline SVG scale / counter emblem -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M5 7l-2.5 6a3.5 3.5 0 0 0 7 0L7 7"/>
+            <path d="M19 7l-2.5 6a3.5 3.5 0 0 0 7 0L21.5 7"/>
+            <path d="M8 21h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">KS Meat Mart</h1>
+          <p class="brand-subtitle">Counter Calculator &bull; ₹ / kg / g</p>
+        </div>
+      </div>
+
+      <button type="button" class="header-bill-pill tabular" id="jumpToBillBtn" aria-label="Jump to customer bill">
+        <span>Bill: <span id="headerTotalText">₹0</span></span>
+        <span class="pill-count" id="headerCountBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="app-container">
+
+    <!-- LEFT COLUMN: PRESETS + CALCULATOR -->
+    <section class="calc-column">
+
+      <!-- 1. QUICK RATE PRESETS CARD -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            Today's Rates (₹/kg)
+          </h2>
+          <button type="button" class="btn btn-secondary" id="toggleEditRatesBtn">Edit Rates</button>
+        </div>
+
+        <!-- Preset Chips Container -->
+        <div class="preset-grid" id="presetGrid"></div>
+
+        <!-- Editable Rates Panel -->
+        <div class="edit-rates-panel" id="editRatesPanel">
+          <div id="editRatesList"></div>
+          <div class="edit-rate-actions">
+            <button type="button" class="btn btn-secondary" id="addPresetRowBtn">+ Add Item</button>
+            <button type="button" class="btn btn-secondary" id="saveRatesBtn" style="background:#047857;color:#fff;border-color:#047857;">Save Rates</button>
+            <button type="button" class="btn btn-danger-outline" id="resetRatesBtn">Reset Defaults</button>
+          </div>
+          <!-- Inline confirmation for Reset Defaults -->
+          <div class="confirm-bar" id="resetRatesConfirm">
+            <span class="confirm-text">Restore default shop rates?</span>
+            <div class="confirm-actions">
+              <button type="button" class="btn btn-secondary" id="cancelResetRatesBtn" style="min-height:34px;">Cancel</button>
+              <button type="button" class="btn btn-danger-outline" id="confirmResetRatesBtn" style="min-height:34px;background:#dc2626;color:#fff;border-color:#dc2626;">Yes, Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. THREE-MODE CALCULATOR CARD -->
+      <div class="card">
+        <!-- Mode Switch Tabs -->
+        <div class="tabs-bar" role="tablist" aria-label="Calculator Modes">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="weight-to-price">
+            <span>Weight → Price</span>
+            <span class="tab-sub">Find ₹</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="price-to-weight">
+            <span>Price → Weight</span>
+            <span class="tab-sub">Find Grams</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="rate-finder">
+            <span>Weight ÷ Price</span>
+            <span class="tab-sub">Rate Finder</span>
+          </button>
+        </div>
+
+        <!-- ============ TAB 1: WEIGHT -> PRICE ============ -->
+        <div class="tab-panel active" id="tab-weight-to-price">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="w2pRate">Rate per Kg (₹)</label>
+              <span class="selected-item-tag" id="w2pItemBadge">Chicken</span>
+            </div>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" inputmode="decimal" min="0" step="any" id="w2pRate" class="num-input has-prefix has-clear tabular" placeholder="240" />
+              <button type="button" class="input-clear-btn" data-clear="w2pRate" aria-label="Clear rate">&times;</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label">Weight (Kg and / or Grams)</label>
+              <button type="button" class="btn btn-secondary" id="clearW2pWeightBtn" style="min-height:30px;padding:3px 10px;font-size:0.75rem;">Clear Weight</button>
+            </div>
+            <div class="two-col-inputs">
+              <div class="input-wrap">
+                <input type="number" inputmode="decimal" min="0" step="any" id="w2pKg" class="num-input has-suffix tabular" placeholder="0" aria-label="Kilograms" />
+                <span class="input-suffix">kg</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" inputmode="decimal" min="0" step="any" id="w2pGrams" class="num-input has-suffix tabular" placeholder="500" aria-label="Grams" />
+                <span class="input-suffix">g</span>
+              </div>
+            </div>
+
+            <!-- Quick Weight Buttons -->
+            <div class="quick-chips" id="w2pQuickWeights">
+              <button type="button" class="q-chip" data-kg="0" data-g="100">100g</button>
+              <button type="button" class="q-chip" data-kg="0" data-g="250">250g</button>
+              <button type="button" class="q-chip" data-kg="0" data-g="500">500g</button>
+              <button type="button" class="q-chip" data-kg="0" data-g="750">750g</button>
+              <button type="button" class="q-chip" data-kg="1" data-g="0">1 kg</button>
+              <button type="button" class="q-chip" data-kg="1" data-g="500">1.5 kg</button>
+              <button type="button" class="q-chip" data-kg="2" data-g="0">2 kg</button>
+            </div>
+          </div>
+
+          <!-- Instant Output -->
+          <div class="result-box">
+            <div class="result-label">Total Price to Charge</div>
+            <div class="result-main tabular" id="w2pRoundedPrice">₹0</div>
+            <div class="result-sub tabular">
+              <span>Exact: <strong id="w2pExactPrice">₹0.00</strong></span>
+              <span>Total Weight: <strong id="w2pTotalWeightText">0 g (0.000 kg)</strong></span>
+            </div>
+            <button type="button" class="btn btn-primary" id="w2pAddBillBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add to Customer Bill
+            </button>
+          </div>
+        </div>
+
+        <!-- ============ TAB 2: PRICE -> WEIGHT ============ -->
+        <div class="tab-panel" id="tab-price-to-weight">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="p2wRate">Rate per Kg (₹)</label>
+              <span class="selected-item-tag" id="p2wItemBadge">Chicken</span>
+            </div>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" inputmode="decimal" min="0" step="any" id="p2wRate" class="num-input has-prefix has-clear tabular" placeholder="240" />
+              <button type="button" class="input-clear-btn" data-clear="p2wRate" aria-label="Clear rate">&times;</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="p2wAmount">Customer Budget / Price (₹)</label>
+            </div>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" inputmode="decimal" min="0" step="any" id="p2wAmount" class="num-input has-prefix has-clear tabular" placeholder="150" />
+              <button type="button" class="input-clear-btn" data-clear="p2wAmount" aria-label="Clear customer amount">&times;</button>
+            </div>
+
+            <!-- Quick Budget Buttons -->
+            <div class="quick-chips" id="p2wQuickAmounts">
+              <button type="button" class="q-chip" data-amt="50">₹50</button>
+              <button type="button" class="q-chip" data-amt="100">₹100</button>
+              <button type="button" class="q-chip" data-amt="150">₹150</button>
+              <button type="button" class="q-chip" data-amt="200">₹200</button>
+              <button type="button" class="q-chip" data-amt="300">₹300</button>
+              <button type="button" class="q-chip" data-amt="500">₹500</button>
+              <button type="button" class="q-chip" data-amt="1000">₹1000</button>
+            </div>
+          </div>
+
+          <!-- Instant Output -->
+          <div class="result-box emerald">
+            <div class="result-label">Weight to Put on Scale</div>
+            <div class="result-main tabular" id="p2wGramsOut">0 g</div>
+            <div class="result-sub tabular">
+              <span>In Kilograms: <strong id="p2wKgOut">0.000 kg</strong></span>
+              <span id="p2wBreakdownOut">Enter rate &amp; budget</span>
+            </div>
+            <button type="button" class="btn btn-emerald" id="p2wAddBillBtn" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add to Customer Bill
+            </button>
+          </div>
+        </div>
+
+        <!-- ============ TAB 3: WEIGHT ÷ PRICE (RATE FINDER) ============ -->
+        <div class="tab-panel" id="tab-rate-finder">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="rfWeight">Weight</label>
+              <div class="unit-toggle" role="group" aria-label="Weight Unit">
+                <button type="button" class="unit-btn active" data-unit="g" id="rfUnitG">Grams (g)</button>
+                <button type="button" class="unit-btn" data-unit="kg" id="rfUnitKg">Kg</button>
+              </div>
+            </div>
+            <div class="input-wrap">
+              <input type="number" inputmode="decimal" min="0" step="any" id="rfWeight" class="num-input has-suffix tabular" placeholder="500" />
+              <span class="input-suffix" id="rfUnitSuffix">g</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="rfPrice">Total Price (₹)</label>
+            </div>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" inputmode="decimal" min="0" step="any" id="rfPrice" class="num-input has-prefix has-clear tabular" placeholder="120" />
+              <button type="button" class="input-clear-btn" data-clear="rfPrice" aria-label="Clear price">&times;</button>
+            </div>
+          </div>
+
+          <!-- Instant Rate Finder Results -->
+          <div class="finder-grid">
+            <div class="finder-card highlight">
+              <div class="finder-label">Weight ÷ Price (Weight per ₹1)</div>
+              <div class="finder-value tabular" id="rfGramsPerRupee">0.00 g / ₹1</div>
+              <div class="finder-note tabular" id="rfKgPerRupee">Enter weight &amp; price to calculate</div>
+            </div>
+
+            <div class="finder-card primary-kg">
+              <div>
+                <div class="finder-label">Price per 1 Kg</div>
+                <div class="finder-value tabular" id="rfPricePerKg">₹0.00 / kg</div>
+              </div>
+              <button type="button" class="btn btn-secondary" id="applyFoundRateBtn" disabled style="background:#fff;">Use Rate</button>
+            </div>
+
+            <div class="finder-card">
+              <div class="finder-label">Price per 250 g</div>
+              <div class="finder-value tabular" id="rfPrice250">₹0.00</div>
+            </div>
+
+            <div class="finder-card">
+              <div class="finder-label">Price per 500 g</div>
+              <div class="finder-value tabular" id="rfPrice500">₹0.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: RUNNING CUSTOMER BILL & CHANGE CALCULATOR -->
+    <section class="bill-column" id="billSection">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Customer Bill
+          </h2>
+          <button type="button" class="btn btn-danger-outline" id="clearBillBtn" disabled>Clear Bill</button>
+        </div>
+
+        <!-- Inline confirmation for Clear Bill -->
+        <div class="confirm-bar" id="clearBillConfirm">
+          <span class="confirm-text">Clear all items from this bill?</span>
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-secondary" id="cancelClearBillBtn" style="min-height:34px;">Cancel</button>
+            <button type="button" class="btn btn-danger-outline" id="confirmClearBillBtn" style="min-height:34px;background:#dc2626;color:#fff;border-color:#dc2626;">Yes, Clear</button>
+          </div>
+        </div>
+
+        <!-- Bill Items List -->
+        <div id="billListContainer" style="margin-top:10px;"></div>
+
+        <!-- Bill Totals -->
+        <div class="bill-summary">
+          <div class="summary-row tabular">
+            <span>Total Items: <strong id="billItemCount">0</strong></span>
+            <span>Total Weight: <strong id="billTotalWeight">0 g (0.000 kg)</strong></span>
+          </div>
+          <div class="grand-total-row">
+            <span class="grand-total-label">Grand Total</span>
+            <span class="grand-total-value tabular" id="billGrandTotal">₹0</span>
+          </div>
+        </div>
+
+        <!-- Change Calculator -->
+        <div class="change-box">
+          <div class="field-label-row">
+            <label class="field-label" for="cashReceived">Cash Received (₹) — Change Calculator</label>
+          </div>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" inputmode="decimal" min="0" step="any" id="cashReceived" class="num-input compact has-prefix has-clear tabular" placeholder="Enter cash given" />
+            <button type="button" class="input-clear-btn" data-clear="cashReceived" aria-label="Clear cash received">&times;</button>
+          </div>
+
+          <div class="quick-chips" id="cashQuickButtons">
+            <button type="button" class="q-chip" data-cash="exact">Exact</button>
+            <button type="button" class="q-chip" data-cash="100">₹100</button>
+            <button type="button" class="q-chip" data-cash="200">₹200</button>
+            <button type="button" class="q-chip" data-cash="500">₹500</button>
+            <button type="button" class="q-chip" data-cash="2000">₹2000</button>
+          </div>
+
+          <div class="change-result neutral tabular" id="changeResultBox">
+            <span id="changeLabel">Change to Return</span>
+            <span class="change-amount" id="changeAmount">₹0</span>
+          </div>
+        </div>
+
+        <!-- Copy / Print Actions -->
+        <div class="bill-action-grid">
+          <button type="button" class="btn btn-secondary" id="copyBillBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Summary
+          </button>
+          <button type="button" class="btn btn-secondary" id="printBillBtn" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Bill
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Receipt Template (Shown only during @media print) -->
+  <div class="print-receipt" id="printReceiptArea"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KS MEAT MART — COUNTER CALCULATOR LOGIC
+     * Pure Vanilla JS, Offline-First, Live Calculations, LocalStorage Persistence
+     * =========================================================================
+     */
+    (function () {
+      'use strict';
+
+      /* ---------------- CONSTANTS & STORAGE KEYS ---------------- */
+      const STORAGE_RATES_KEY = 'ks_meat_mart_rates_v1';
+      const STORAGE_BILL_KEY  = 'ks_meat_mart_bill_v1';
+
+      const DEFAULT_PRESETS = [
+        { id: 'p1', name: 'Chicken',          rate: 240 },
+        { id: 'p2', name: 'Chicken Boneless', rate: 340 },
+        { id: 'p3', name: 'Mutton',           rate: 850 },
+        { id: 'p4', name: 'Mutton Boneless',  rate: 1050 },
+        { id: 'p5', name: 'Fish',             rate: 300 },
+        { id: 'p6', name: 'Liver / Paya',     rate: 400 }
+      ];
+
+      /* ---------------- APPLICATION STATE ---------------- */
+      let state = {
+        presets: loadFromStorage(STORAGE_RATES_KEY, DEFAULT_PRESETS),
+        bill: loadFromStorage(STORAGE_BILL_KEY, []),
+        selectedPresetId: 'p1',
+        selectedItemName: 'Chicken',
+        currentRate: 240,
+        activeTab: 'weight-to-price',
+        rfUnit: 'g', // 'g' or 'kg'
+        lastFoundKgRate: 0
+      };
+
+      /* ---------------- SAFE STORAGE HELPERS ---------------- */
+      function loadFromStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return JSON.parse(JSON.stringify(fallback));
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+          return JSON.parse(JSON.stringify(fallback));
+        } catch (err) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function saveToStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Ignore storage quota or private-mode restrictions gracefully
+        }
+      }
+
+      /* ---------------- FORMATTING & MATH HELPERS ---------------- */
+      function parsePosNum(val) {
+        const n = parseFloat(val);
+        if (!Number.isFinite(n) || n < 0) return 0;
+        return n;
+      }
+
+      function formatRupee(amount, decimals = 0) {
+        if (!Number.isFinite(amount)) return '₹0';
+        return '₹' + amount.toLocaleString('en-IN', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function formatWeightReadable(totalGrams) {
+        if (!Number.isFinite(totalGrams) || totalGrams <= 0) return '0 g';
+        const roundedG = Math.round(totalGrams);
+        if (roundedG < 1000) {
+          return `${roundedG} g`;
+        }
+        const kg = Math.floor(roundedG / 1000);
+        const remG = roundedG % 1000;
+        return remG === 0 ? `${kg} kg (${roundedG} g)` : `${kg} kg ${remG} g`;
+      }
+
+      function formatKg(totalGrams) {
+        if (!Number.isFinite(totalGrams) || totalGrams <= 0) return '0.000 kg';
+        return (totalGrams / 1000).toFixed(3) + ' kg';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* ---------------- TOAST FEEDBACK ---------------- */
+      let toastTimer = null;
+      const toastEl = document.getElementById('toastEl');
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      /* ---------------- DOM REFERENCES ---------------- */
+      const presetGrid          = document.getElementById('presetGrid');
+      const toggleEditRatesBtn  = document.getElementById('toggleEditRatesBtn');
+      const editRatesPanel      = document.getElementById('editRatesPanel');
+      const editRatesList       = document.getElementById('editRatesList');
+      const addPresetRowBtn     = document.getElementById('addPresetRowBtn');
+      const saveRatesBtn        = document.getElementById('saveRatesBtn');
+      const resetRatesBtn       = document.getElementById('resetRatesBtn');
+      const resetRatesConfirm   = document.getElementById('resetRatesConfirm');
+      const cancelResetRatesBtn = document.getElementById('cancelResetRatesBtn');
+      const confirmResetRatesBtn= document.getElementById('confirmResetRatesBtn');
+
+      // Tabs
+      const tabBtns   = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      // Tab 1: Weight -> Price
+      const w2pRate            = document.getElementById('w2pRate');
+      const w2pItemBadge       = document.getElementById('w2pItemBadge');
+      const w2pKg              = document.getElementById('w2pKg');
+      const w2pGrams           = document.getElementById('w2pGrams');
+      const clearW2pWeightBtn  = document.getElementById('clearW2pWeightBtn');
+      const w2pRoundedPrice    = document.getElementById('w2pRoundedPrice');
+      const w2pExactPrice      = document.getElementById('w2pExactPrice');
+      const w2pTotalWeightText = document.getElementById('w2pTotalWeightText');
+      const w2pAddBillBtn      = document.getElementById('w2pAddBillBtn');
+
+      // Tab 2: Price -> Weight
+      const p2wRate         = document.getElementById('p2wRate');
+      const p2wItemBadge    = document.getElementById('p2wItemBadge');
+      const p2wAmount       = document.getElementById('p2wAmount');
+      const p2wGramsOut     = document.getElementById('p2wGramsOut');
+      const p2wKgOut        = document.getElementById('p2wKgOut');
+      const p2wBreakdownOut = document.getElementById('p2wBreakdownOut');
+      const p2wAddBillBtn   = document.getElementById('p2wAddBillBtn');
+
+      // Tab 3: Weight ÷ Price (Rate Finder)
+      const rfWeight          = document.getElementById('rfWeight');
+      const rfPrice           = document.getElementById('rfPrice');
+      const rfUnitG           = document.getElementById('rfUnitG');
+      const rfUnitKg          = document.getElementById('rfUnitKg');
+      const rfUnitSuffix      = document.getElementById('rfUnitSuffix');
+      const rfGramsPerRupee   = document.getElementById('rfGramsPerRupee');
+      const rfKgPerRupee      = document.getElementById('rfKgPerRupee');
+      const rfPricePerKg      = document.getElementById('rfPricePerKg');
+      const rfPrice250        = document.getElementById('rfPrice250');
+      const rfPrice500        = document.getElementById('rfPrice500');
+      const applyFoundRateBtn = document.getElementById('applyFoundRateBtn');
+
+      // Bill & Change
+      const headerTotalText    = document.getElementById('headerTotalText');
+      const headerCountBadge   = document.getElementById('headerCountBadge');
+      const jumpToBillBtn      = document.getElementById('jumpToBillBtn');
+      const billSection        = document.getElementById('billSection');
+      const billListContainer  = document.getElementById('billListContainer');
+      const billItemCount      = document.getElementById('billItemCount');
+      const billTotalWeight    = document.getElementById('billTotalWeight');
+      const billGrandTotal     = document.getElementById('billGrandTotal');
+      const clearBillBtn       = document.getElementById('clearBillBtn');
+      const clearBillConfirm   = document.getElementById('clearBillConfirm');
+      const cancelClearBillBtn = document.getElementById('cancelClearBillBtn');
+      const confirmClearBillBtn= document.getElementById('confirmClearBillBtn');
+      const cashReceived       = document.getElementById('cashReceived');
+      const changeResultBox    = document.getElementById('changeResultBox');
+      const changeLabel        = document.getElementById('changeLabel');
+      const changeAmount       = document.getElementById('changeAmount');
+      const copyBillBtn        = document.getElementById('copyBillBtn');
+      const printBillBtn       = document.getElementById('printBillBtn');
+      const printReceiptArea   = document.getElementById('printReceiptArea');
+
+      /* =========================================================================
+         1. PRESETS RENDERING & EDITING
+         ========================================================================= */
+      function renderPresets() {
+        presetGrid.innerHTML = '';
+        state.presets.forEach((preset) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-chip' + (state.selectedPresetId === preset.id ? ' active' : '');
+          btn.innerHTML = `
+            <span class="preset-name">${escapeHtml(preset.name)}</span>
+            <span class="preset-rate tabular">₹${Number(preset.rate)}/kg</span>
+          `;
+          btn.addEventListener('click', () => selectPreset(preset));
+          presetGrid.appendChild(btn);
+        });
+      }
+
+      function selectPreset(preset) {
+        state.selectedPresetId = preset.id;
+        state.selectedItemName = preset.name;
+        state.currentRate = preset.rate;
+
+        syncRateInputs(preset.rate, preset.name);
+        renderPresets();
+        calculateW2P();
+        calculateP2W();
+      }
+
+      function syncRateInputs(rateVal, labelName) {
+        const strVal = rateVal > 0 ? String(rateVal) : '';
+        w2pRate.value = strVal;
+        p2wRate.value = strVal;
+        w2pItemBadge.textContent = labelName || 'Custom Rate';
+        p2wItemBadge.textContent = labelName || 'Custom Rate';
+      }
+
+      function renderEditRatesForm() {
+        editRatesList.innerHTML = '';
+        state.presets.forEach((preset, idx) => {
+          const row = document.createElement('div');
+          row.className = 'edit-rate-row';
+          row.dataset.id = preset.id;
+          row.innerHTML = `
+            <input type="text" class="text-input edit-name" value="${escapeHtml(preset.name)}" placeholder="Item Name" aria-label="Item name ${idx + 1}" />
+            <input type="number" inputmode="decimal" min="1" step="any" class="num-input compact tabular edit-price" value="${preset.rate}" placeholder="₹/kg" aria-label="Rate per kg ${idx + 1}" />
+            <button type="button" class="btn btn-icon-del remove-preset-btn" title="Remove item" aria-label="Remove item">&times;</button>
+          `;
+          row.querySelector('.remove-preset-btn').addEventListener('click', () => {
+            row.remove();
+          });
+          editRatesList.appendChild(row);
+        });
+      }
+
+      toggleEditRatesBtn.addEventListener('click', () => {
+        const isOpen = editRatesPanel.classList.toggle('open');
+        toggleEditRatesBtn.textContent = isOpen ? 'Done' : 'Edit Rates';
+        resetRatesConfirm.classList.remove('open');
+        if (isOpen) {
+          renderEditRatesForm();
+        }
+      });
+
+      addPresetRowBtn.addEventListener('click', () => {
+        const newId = 'p_' + Date.now() + '_' + Math.floor(Math.random() * 100);
+        const row = document.createElement('div');
+        row.className = 'edit-rate-row';
+        row.dataset.id = newId;
+        row.innerHTML = `
+          <input type="text" class="text-input edit-name" value="" placeholder="e.g. Prawns" aria-label="New item name" />
+          <input type="number" inputmode="decimal" min="1" step="any" class="num-input compact tabular edit-price" value="" placeholder="₹/kg" aria-label="New item rate" />
+          <button type="button" class="btn btn-icon-del remove-preset-btn" title="Remove item" aria-label="Remove item">&times;</button>
+        `;
+        row.querySelector('.remove-preset-btn').addEventListener('click', () => row.remove());
+        editRatesList.appendChild(row);
+        row.querySelector('.edit-name').focus();
+      });
+
+      saveRatesBtn.addEventListener('click', () => {
+        const rows = editRatesList.querySelectorAll('.edit-rate-row');
+        const updated = [];
+        rows.forEach((row, index) => {
+          const name = row.querySelector('.edit-name').value.trim();
+          const rate = parsePosNum(row.querySelector('.edit-price').value);
+          if (name && rate > 0) {
+            updated.push({
+              id: row.dataset.id || ('p_' + index),
+              name: name,
+              rate: Math.round(rate * 100) / 100
+            });
+          }
+        });
+
+        if (updated.length === 0) {
+          showToast('Add at least one item with a valid rate');
+          return;
+        }
+
+        state.presets = updated;
+        saveToStorage(STORAGE_RATES_KEY, state.presets);
+
+        // Keep active preset updated if it still exists
+        const match = state.presets.find((p) => p.id === state.selectedPresetId);
+        if (match) {
+          selectPreset(match);
+        } else {
+          selectPreset(state.presets[0]);
+        }
+
+        editRatesPanel.classList.remove('open');
+        toggleEditRatesBtn.textContent = 'Edit Rates';
+        showToast('Daily rates saved!');
+      });
+
+      resetRatesBtn.addEventListener('click', () => {
+        resetRatesConfirm.classList.add('open');
+      });
+
+      cancelResetRatesBtn.addEventListener('click', () => {
+        resetRatesConfirm.classList.remove('open');
+      });
+
+      confirmResetRatesBtn.addEventListener('click', () => {
+        state.presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+        saveToStorage(STORAGE_RATES_KEY, state.presets);
+        resetRatesConfirm.classList.remove('open');
+        selectPreset(state.presets[0]);
+        renderEditRatesForm();
+        showToast('Default rates restored');
+      });
+
+      /* =========================================================================
+         2. TAB NAVIGATION & CLEAR BUTTONS
+         ========================================================================= */
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          state.activeTab = target;
+          tabBtns.forEach((b) => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          tabPanels.forEach((panel) => {
+            panel.classList.toggle('active', panel.id === 'tab-' + target);
+          });
+        });
+      });
+
+      // Generic clear (×) buttons on numeric inputs
+      document.querySelectorAll('.input-clear-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.clear;
+          const el = document.getElementById(targetId);
+          if (!el) return;
+          el.value = '';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.focus();
+        });
+      });
+
+      /* =========================================================================
+         3. TAB 1: WEIGHT -> PRICE
+         ========================================================================= */
+      function handleManualRateInput(sourceEl) {
+        const val = parsePosNum(sourceEl.value);
+        state.currentRate = val;
+
+        // Check if manual rate still matches selected preset
+        const matched = state.presets.find((p) => p.id === state.selectedPresetId && Number(p.rate) === val);
+        if (!matched) {
+          state.selectedPresetId = null;
+          state.selectedItemName = 'Custom Item';
+          renderPresets();
+        }
+
+        // Sync both Tab 1 and Tab 2 rate fields
+        if (sourceEl === w2pRate) {
+          p2wRate.value = sourceEl.value;
+        } else {
+          w2pRate.value = sourceEl.value;
+        }
+        w2pItemBadge.textContent = state.selectedItemName;
+        p2wItemBadge.textContent = state.selectedItemName;
+
+        calculateW2P();
+        calculateP2W();
+      }
+
+      w2pRate.addEventListener('input', () => handleManualRateInput(w2pRate));
+      p2wRate.addEventListener('input', () => handleManualRateInput(p2wRate));
+
+      function calculateW2P() {
+        const rate   = parsePosNum(w2pRate.value);
+        const kg     = parsePosNum(w2pKg.value);
+        const grams  = parsePosNum(w2pGrams.value);
+        const totalGrams = (kg * 1000) + grams;
+
+        if (rate <= 0 || totalGrams <= 0) {
+          w2pRoundedPrice.textContent = '₹0';
+          w2pExactPrice.textContent = '₹0.00';
+          w2pTotalWeightText.textContent = totalGrams > 0
+            ? `${Math.round(totalGrams)} g (${formatKg(totalGrams)})`
+            : '0 g (0.000 kg)';
+          w2pAddBillBtn.disabled = true;
+          return;
+        }
+
+        const exactPrice   = (totalGrams / 1000) * rate;
+        const roundedPrice = Math.round(exactPrice);
+
+        w2pRoundedPrice.textContent = formatRupee(roundedPrice, 0);
+        w2pExactPrice.textContent   = formatRupee(exactPrice, 2);
+        w2pTotalWeightText.textContent = `${Math.round(totalGrams)} g (${formatKg(totalGrams)})`;
+        w2pAddBillBtn.disabled = false;
+      }
+
+      w2pKg.addEventListener('input', calculateW2P);
+      w2pGrams.addEventListener('input', calculateW2P);
+
+      clearW2pWeightBtn.addEventListener('click', () => {
+        w2pKg.value = '';
+        w2pGrams.value = '';
+        calculateW2P();
+      });
+
+      // Quick weight chips
+      document.querySelectorAll('#w2pQuickWeights .q-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const kgVal = Number(chip.dataset.kg) || 0;
+          const gVal  = Number(chip.dataset.g) || 0;
+          w2pKg.value = kgVal > 0 ? String(kgVal) : '';
+          w2pGrams.value = gVal > 0 ? String(gVal) : '';
+          calculateW2P();
+        });
+      });
+
+      w2pAddBillBtn.addEventListener('click', () => {
+        const rate = parsePosNum(w2pRate.value);
+        const totalGrams = (parsePosNum(w2pKg.value) * 1000) + parsePosNum(w2pGrams.value);
+        if (rate <= 0 || totalGrams <= 0) return;
+
+        const exactPrice = (totalGrams / 1000) * rate;
+        const finalPrice = Math.round(exactPrice);
+
+        addItemToBill({
+          name: state.selectedItemName || 'Meat Item',
+          rate: rate,
+          grams: Math.round(totalGrams),
+          price: finalPrice
+        });
+      });
+
+      /* =========================================================================
+         4. TAB 2: PRICE -> WEIGHT
+         ========================================================================= */
+      function calculateP2W() {
+        const rate   = parsePosNum(p2wRate.value);
+        const amount = parsePosNum(p2wAmount.value);
+
+        if (rate <= 0 || amount <= 0) {
+          p2wGramsOut.textContent = '0 g';
+          p2wKgOut.textContent = '0.000 kg';
+          p2wBreakdownOut.textContent = rate <= 0 ? 'Enter rate per kg' : 'Enter customer amount';
+          p2wAddBillBtn.disabled = true;
+          return;
+        }
+
+        const weightKg    = amount / rate;
+        const weightGrams = weightKg * 1000;
+        const roundedG    = Math.round(weightGrams);
+
+        p2wGramsOut.textContent = roundedG >= 1000
+          ? `${roundedG.toLocaleString('en-IN')} g`
+          : `${roundedG} g`;
+        p2wKgOut.textContent = `${weightKg.toFixed(3)} kg`;
+
+        if (roundedG >= 1000) {
+          const wholeKg = Math.floor(roundedG / 1000);
+          const remG    = roundedG % 1000;
+          p2wBreakdownOut.textContent = remG > 0
+            ? `Scale: ${wholeKg} kg ${remG} g`
+            : `Scale: Exact ${wholeKg} kg`;
+        } else {
+          p2wBreakdownOut.textContent = `₹${amount} ÷ ₹${rate}/kg`;
+        }
+
+        p2wAddBillBtn.disabled = false;
+      }
+
+      p2wAmount.addEventListener('input', calculateP2W);
+
+      document.querySelectorAll('#p2wQuickAmounts .q-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          p2wAmount.value = chip.dataset.amt;
+          calculateP2W();
+        });
+      });
+
+      p2wAddBillBtn.addEventListener('click', () => {
+        const rate   = parsePosNum(p2wRate.value);
+        const amount = parsePosNum(p2wAmount.value);
+        if (rate <= 0 || amount <= 0) return;
+
+        const grams = Math.round((amount / rate) * 1000);
+        addItemToBill({
+          name: state.selectedItemName || 'Meat Item',
+          rate: rate,
+          grams: grams,
+          price: Math.round(amount * 100) / 100
+        });
+      });
+
+      /* =========================================================================
+         5. TAB 3: WEIGHT ÷ PRICE (RATE FINDER)
+         ========================================================================= */
+      function setRfUnit(unit) {
+        state.rfUnit = unit;
+        rfUnitG.classList.toggle('active', unit === 'g');
+        rfUnitKg.classList.toggle('active', unit === 'kg');
+        rfUnitSuffix.textContent = unit;
+        rfWeight.placeholder = unit === 'g' ? '500' : '1.5';
+        calculateRateFinder();
+      }
+
+      rfUnitG.addEventListener('click', () => setRfUnit('g'));
+      rfUnitKg.addEventListener('click', () => setRfUnit('kg'));
+
+      function calculateRateFinder() {
+        const rawWeight = parsePosNum(rfWeight.value);
+        const price     = parsePosNum(rfPrice.value);
+
+        if (rawWeight <= 0 || price <= 0) {
+          rfGramsPerRupee.textContent = '0.00 g / ₹1';
+          rfKgPerRupee.textContent = 'Enter weight & price to calculate';
+          rfPricePerKg.textContent = '₹0.00 / kg';
+          rfPrice250.textContent = '₹0.00';
+          rfPrice500.textContent = '₹0.00';
+          state.lastFoundKgRate = 0;
+          applyFoundRateBtn.disabled = true;
+          return;
+        }
+
+        const totalGrams = state.rfUnit === 'kg' ? rawWeight * 1000 : rawWeight;
+        const totalKg    = totalGrams / 1000;
+
+        // Weight ÷ Price
+        const gramsPerRupee = totalGrams / price;
+        const kgPerRupee    = totalKg / price;
+
+        // Effective Rates
+        const pricePerKg  = price / totalKg;
+        const pricePer250 = pricePerKg * 0.25;
+        const pricePer500 = pricePerKg * 0.5;
+
+        rfGramsPerRupee.textContent = `${gramsPerRupee.toFixed(2)} g / ₹1`;
+        rfKgPerRupee.textContent    = `${kgPerRupee.toFixed(4)} kg per ₹1  •  ${Math.round(gramsPerRupee * 10)} g per ₹10`;
+        rfPricePerKg.textContent    = `${formatRupee(pricePerKg, 2)} / kg`;
+        rfPrice250.textContent      = formatRupee(pricePer250, 2);
+        rfPrice500.textContent      = formatRupee(pricePer500, 2);
+
+        state.lastFoundKgRate = Math.round(pricePerKg * 100) / 100;
+        applyFoundRateBtn.disabled = false;
+      }
+
+      rfWeight.addEventListener('input', calculateRateFinder);
+      rfPrice.addEventListener('input', calculateRateFinder);
+
+      applyFoundRateBtn.addEventListener('click', () => {
+        if (state.lastFoundKgRate <= 0) return;
+        const roundedRate = Math.round(state.lastFoundKgRate);
+        state.selectedPresetId = null;
+        state.selectedItemName = 'Calculated Rate';
+        state.currentRate = roundedRate;
+        syncRateInputs(roundedRate, 'Calculated Rate');
+        renderPresets();
+        calculateW2P();
+        calculateP2W();
+        showToast(`Applied ₹${roundedRate}/kg to calculator`);
+      });
+
+      /* =========================================================================
+         6. RUNNING CUSTOMER BILL & CHANGE CALCULATOR
+         ========================================================================= */
+      function addItemToBill(item) {
+        const entry = {
+          id: 'b_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name: item.name,
+          rate: item.rate,
+          grams: item.grams,
+          price: item.price
+        };
+        state.bill.push(entry);
+        saveToStorage(STORAGE_BILL_KEY, state.bill);
+        renderBill();
+        showToast(`Added ${entry.name} (${formatRupee(entry.price, 0)})`);
+      }
+
+      function removeBillItem(id) {
+        state.bill = state.bill.filter((item) => item.id !== id);
+        saveToStorage(STORAGE_BILL_KEY, state.bill);
+        renderBill();
+      }
+
+      function getBillTotals() {
+        let totalGrams = 0;
+        let grandTotal = 0;
+        state.bill.forEach((item) => {
+          totalGrams += Number(item.grams) || 0;
+          grandTotal += Number(item.price) || 0;
+        });
+        return { totalGrams, grandTotal: Math.round(grandTotal * 100) / 100 };
+      }
+
+      function renderBill() {
+        const { totalGrams, grandTotal } = getBillTotals();
+        const count = state.bill.length;
+
+        // Update header quick pill
+        headerCountBadge.textContent = String(count);
+        headerTotalText.textContent  = formatRupee(Math.round(grandTotal), 0);
+
+        // Update summary metrics
+        billItemCount.textContent   = String(count);
+        billTotalWeight.textContent = `${Math.round(totalGrams).toLocaleString('en-IN')} g (${formatKg(totalGrams)})`;
+        billGrandTotal.textContent  = formatRupee(grandTotal, Number.isInteger(grandTotal) ? 0 : 2);
+
+        const isEmpty = count === 0;
+        clearBillBtn.disabled = isEmpty;
+        copyBillBtn.disabled  = isEmpty;
+        printBillBtn.disabled = isEmpty;
+        if (isEmpty) clearBillConfirm.classList.remove('open');
+
+        if (isEmpty) {
+          billListContainer.innerHTML = `
+            <div class="bill-empty">
+              No items in the bill yet.<br/>
+              Calculate a weight or price and tap <strong>Add to Customer Bill</strong>.
+            </div>
+          `;
+        } else {
+          const listEl = document.createElement('div');
+          listEl.className = 'bill-items';
+          state.bill.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'bill-row';
+            row.innerHTML = `
+              <div class="bill-row-info">
+                <div class="bill-row-name">${escapeHtml(item.name)}</div>
+                <div class="bill-row-meta tabular">
+                  ${formatWeightReadable(item.grams)} &bull; @ ₹${item.rate}/kg
+                </div>
+              </div>
+              <div class="bill-row-right">
+                <span class="bill-row-price tabular">${formatRupee(item.price, Number.isInteger(item.price) ? 0 : 2)}</span>
+                <button type="button" class="btn btn-icon-del" aria-label="Delete ${escapeHtml(item.name)}" title="Remove item">&times;</button>
+              </div>
+            `;
+            row.querySelector('.btn-icon-del').addEventListener('click', () => removeBillItem(item.id));
+            listEl.appendChild(row);
+          });
+          billListContainer.innerHTML = '';
+          billListContainer.appendChild(listEl);
+        }
+
+        updateChangeCalculator();
+      }
+
+      // Clear Bill with non-blocking inline confirmation
+      clearBillBtn.addEventListener('click', () => {
+        if (state.bill.length === 0) return;
+        clearBillConfirm.classList.add('open');
+      });
+
+      cancelClearBillBtn.addEventListener('click', () => {
+        clearBillConfirm.classList.remove('open');
+      });
+
+      confirmClearBillBtn.addEventListener('click', () => {
+        state.bill = [];
+        saveToStorage(STORAGE_BILL_KEY, state.bill);
+        cashReceived.value = '';
+        clearBillConfirm.classList.remove('open');
+        renderBill();
+        showToast('Bill cleared');
+      });
+
+      // Change Calculator
+      function updateChangeCalculator() {
+        const { grandTotal } = getBillTotals();
+        const cash = parsePosNum(cashReceived.value);
+
+        changeResultBox.classList.remove('neutral', 'return', 'due');
+
+        if (cash <= 0 || grandTotal <= 0) {
+          changeResultBox.classList.add('neutral');
+          changeLabel.textContent  = 'Change to Return';
+          changeAmount.textContent = '₹0';
+          return;
+        }
+
+        const diff = Math.round((cash - grandTotal) * 100) / 100;
+        if (diff >= 0) {
+          changeResultBox.classList.add('return');
+          changeLabel.textContent  = diff === 0 ? 'Exact Cash Paid' : 'Change to Return';
+          changeAmount.textContent = formatRupee(diff, Number.isInteger(diff) ? 0 : 2);
+        } else {
+          const due = Math.abs(diff);
+          changeResultBox.classList.add('due');
+          changeLabel.textContent  = 'Balance Still Due';
+          changeAmount.textContent = formatRupee(due, Number.isInteger(due) ? 0 : 2);
+        }
+      }
+
+      cashReceived.addEventListener('input', updateChangeCalculator);
+
+      document.querySelectorAll('#cashQuickButtons .q-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const val = chip.dataset.cash;
+          if (val === 'exact') {
+            const { grandTotal } = getBillTotals();
+            cashReceived.value = grandTotal > 0 ? String(grandTotal) : '';
+          } else {
+            cashReceived.value = val;
+          }
+          updateChangeCalculator();
+        });
+      });
+
+      // Jump to Bill button in header (especially handy on small phones)
+      jumpToBillBtn.addEventListener('click', () => {
+        billSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      /* =========================================================================
+         7. COPY BILL SUMMARY & PRINT RECEIPT
+         ========================================================================= */
+      function buildBillSummaryText() {
+        const { totalGrams, grandTotal } = getBillTotals();
+        const now = new Date();
+        const dateStr = now.toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+
+        const lines = [
+          'KS MEAT MART — BILL SUMMARY',
+          dateStr,
+          '--------------------------------'
+        ];
+
+        state.bill.forEach((item, idx) => {
+          const priceStr = formatRupee(item.price, Number.isInteger(item.price) ? 0 : 2);
+          lines.push(`${idx + 1}. ${item.name} (${formatWeightReadable(item.grams)} @ ₹${item.rate}/kg) = ${priceStr}`);
+        });
+
+        lines.push('--------------------------------');
+        lines.push(`Total Weight: ${formatWeightReadable(totalGrams)} (${formatKg(totalGrams)})`);
+        lines.push(`GRAND TOTAL: ${formatRupee(grandTotal, Number.isInteger(grandTotal) ? 0 : 2)}`);
+
+        const cash = parsePosNum(cashReceived.value);
+        if (cash > 0) {
+          lines.push(`Cash Received: ${formatRupee(cash, Number.isInteger(cash) ? 0 : 2)}`);
+          const diff = Math.round((cash - grandTotal) * 100) / 100;
+          if (diff >= 0) {
+            lines.push(`Change Returned: ${formatRupee(diff, Number.isInteger(diff) ? 0 : 2)}`);
+          } else {
+            lines.push(`Balance Due: ${formatRupee(Math.abs(diff), Number.isInteger(diff) ? 0 : 2)}`);
+          }
+        }
+
+        lines.push('Thank you! Visit again.');
+        return lines.join('\n');
+      }
+
+      // Clipboard copy using execCommand('copy') for universal offline & iframe reliability
+      copyBillBtn.addEventListener('click', () => {
+        if (state.bill.length === 0) return;
+        const summary = buildBillSummaryText();
+        const textarea = document.createElement('textarea');
+        textarea.value = summary;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showToast('Bill summary copied!');
+        } else {
+          showToast('Could not copy automatically');
+        }
+      });
+
+      printBillBtn.addEventListener('click', () => {
+        if (state.bill.length === 0) return;
+        const { totalGrams, grandTotal } = getBillTotals();
+        const dateStr = new Date().toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+
+        let rowsHtml = '';
+        state.bill.forEach((item) => {
+          rowsHtml += `
+            <tr>
+              <td>${escapeHtml(item.name)}<br/><small>${formatWeightReadable(item.grams)} @ ₹${item.rate}/kg</small></td>
+              <td class="num">${formatRupee(item.price, Number.isInteger(item.price) ? 0 : 2)}</td>
+            </tr>
+          `;
+        });
+
+        const cash = parsePosNum(cashReceived.value);
+        let cashHtml = '';
+        if (cash > 0) {
+          const diff = Math.round((cash - grandTotal) * 100) / 100;
+          cashHtml = `
+            <tr><td>Cash Received</td><td class="num">${formatRupee(cash, Number.isInteger(cash) ? 0 : 2)}</td></tr>
+            <tr><td>${diff >= 0 ? 'Change Returned' : 'Balance Due'}</td><td class="num">${formatRupee(Math.abs(diff), Number.isInteger(diff) ? 0 : 2)}</td></tr>
+          `;
+        }
+
+        printReceiptArea.innerHTML = `
+          <h2>KS MEAT MART</h2>
+          <div class="pr-center">${dateStr}</div>
+          <hr/>
+          <table>
+            <thead>
+              <tr><th>Item</th><th class="num">Amount</th></tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <hr/>
+          <table>
+            <tr><td>Total Weight</td><td class="num">${formatWeightReadable(totalGrams)}</td></tr>
+            <tr class="pr-total"><td>GRAND TOTAL</td><td class="num">${formatRupee(grandTotal, Number.isInteger(grandTotal) ? 0 : 2)}</td></tr>
+            ${cashHtml}
+          </table>
+          <hr/>
+          <div class="pr-center">Thank you for shopping at KS Meat Mart!</div>
+        `;
+
+        window.print();
+      });
+
+      /* =========================================================================
+         8. INITIALIZATION
+         ========================================================================= */
+      function init() {
+        if (state.presets.length > 0) {
+          selectPreset(state.presets[0]);
+        } else {
+          renderPresets();
+        }
+        // Pre-fill a helpful default weight on Tab 1? Keep inputs clean & ready
+        w2pGrams.value = '500';
+        p2wAmount.value = '200';
+        rfWeight.value = '500';
+        rfPrice.value = '120';
+
+        calculateW2P();
+        calculateP2W();
+        calculateRateFinder();
+        renderBill();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
