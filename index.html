@@ -1,1 +1,2727 @@
-placeholder
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>KS Meat Mart Counter Calculator</title>
+  <style>
+    /* =========================================================================
+       KS MEAT MART COUNTER CALCULATOR — MEAT & EGGS
+       100% Offline • Single-Column (max-width: 460px) • Zero External Dependencies
+       ========================================================================= */
+    :root {
+      --crimson:       #8B1E24;
+      --crimson-dark:  #6D1419;
+      --crimson-soft:  #FDF2F2;
+      --crimson-line:  #F2C5C7;
+
+      --gold:          #D4AF37;
+      --amber:         #B45309;
+      --amber-bright:  #D97706;
+      --amber-soft:    #FFFBEB;
+      --amber-line:    #FDE68A;
+
+      --green:         #047857;
+      --green-soft:    #ECFDF5;
+      --green-line:    #A7F3D0;
+
+      --cream:         #FAF8F6;
+      --surface:       #FFFFFF;
+      --surface-muted: #F5F1EC;
+      --border:        #E7DFD7;
+      --border-strong: #D6CBBF;
+
+      --text:          #1F1917;
+      --text-muted:    #6B615A;
+      --text-soft:     #8C8179;
+
+      --radius-lg:     18px;
+      --radius-md:     12px;
+      --radius-sm:     9px;
+      --shadow-card:   0 4px 16px rgba(31, 25, 23, 0.06), 0 1px 3px rgba(31, 25, 23, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: var(--cream);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.35;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------------- CLEAN TEXT-ONLY HEADER ---------------- */
+    .app-header {
+      background: linear-gradient(135deg, #74151B 0%, var(--crimson) 100%);
+      border-bottom: 3px solid var(--gold);
+      color: #FFFFFF;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 12px rgba(139, 30, 36, 0.22);
+    }
+
+    .header-inner {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #F6DF98;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-rates-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(212, 175, 55, 0.72);
+      color: #FFFFFF;
+      border-radius: 10px;
+      min-height: 40px;
+      padding: 6px 13px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .header-rates-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .header-rates-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ---------------- SINGLE-COLUMN CONTAINER ---------------- */
+    .main-wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 14px 12px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ---------------- TOP 2-MODE SWITCHER (MEAT vs EGGS) ---------------- */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 11px;
+      min-height: 48px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn.active-meat {
+      background: var(--crimson);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(139, 30, 36, 0.28);
+    }
+
+    .mode-btn.active-eggs {
+      background: linear-gradient(135deg, var(--amber) 0%, var(--amber-bright) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.28);
+    }
+
+    /* ---------------- CARDS ---------------- */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    /* ---------------- ITEM PILLS BAR ---------------- */
+    .pills-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .small-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      appearance: none;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      min-height: 32px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.14s ease;
+    }
+
+    .link-btn:hover {
+      background: #ECE4DC;
+    }
+
+    .pills-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .pills-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .item-pill {
+      appearance: none;
+      flex: 0 0 auto;
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      min-height: 46px;
+      padding: 6px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .item-pill .p-name {
+      font-size: 0.83rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .item-pill .p-rate {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .item-pill.meat-active {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .item-pill.meat-active .p-rate {
+      color: var(--crimson);
+    }
+
+    .item-pill.eggs-active {
+      background: var(--amber-soft);
+      border-color: var(--amber-bright);
+      color: var(--amber);
+    }
+
+    .item-pill.eggs-active .p-rate {
+      color: var(--amber);
+    }
+
+    /* ---------------- SUB-MODE PILL BAR ---------------- */
+    .sub-tabs {
+      display: grid;
+      gap: 5px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin: 14px 0;
+    }
+
+    .sub-tabs.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sub-tabs.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sub-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+      min-height: 44px;
+      padding: 6px 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .sub-tab-btn.active-meat {
+      background: var(--surface);
+      color: var(--crimson);
+      box-shadow: 0 2px 6px rgba(31, 25, 23, 0.08);
+    }
+
+    .sub-tab-btn.active-eggs {
+      background: var(--surface);
+      color: var(--amber);
+      box-shadow: 0 2px 6px rgba(31, 25, 23, 0.08);
+    }
+
+    .sub-panel {
+      display: none;
+    }
+
+    .sub-panel.active {
+      display: block;
+    }
+
+    /* ---------------- FORM INPUTS, CLEAR BUTTONS & UNIT SWITCHES ---------------- */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .field-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Prominent, easy-to-tap Clear Weight / Clear Pill Button */
+    .clear-action-btn {
+      appearance: none;
+      background: var(--crimson-soft);
+      border: 1.5px solid var(--crimson-line);
+      color: var(--crimson);
+      border-radius: 9px;
+      min-height: 34px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .clear-action-btn:hover {
+      background: #FBE2E3;
+    }
+
+    .clear-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .eggs-scope .clear-action-btn {
+      background: var(--amber-soft);
+      border-color: var(--amber-line);
+      color: var(--amber);
+    }
+
+    .eggs-scope .clear-action-btn:hover {
+      background: #FEF3C7;
+    }
+
+    .unit-switch {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .unit-opt {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      min-height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .unit-opt.active {
+      background: var(--surface);
+      color: var(--crimson);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .unit-opt.active-amber {
+      background: var(--surface);
+      color: var(--amber);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Side-by-side Kg & Grams Input Grid */
+    .dual-weight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .sub-input-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .in-prefix, .in-suffix {
+      position: absolute;
+      font-weight: 800;
+      color: var(--text-soft);
+      pointer-events: none;
+      font-size: 1.05rem;
+    }
+
+    .in-prefix { left: 13px; }
+    .in-suffix { right: 12px; font-size: 0.88rem; }
+
+    .num-field {
+      width: 100%;
+      height: 50px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.3rem;
+      font-weight: 800;
+      padding: 0 14px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .num-field::placeholder {
+      color: #BEB3A8;
+      font-weight: 700;
+    }
+
+    .num-field.pl { padding-left: 33px; }
+    .num-field.pr { padding-right: 44px; }
+    .num-field.pr-clear { padding-right: 44px; }
+
+    .num-field:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(139, 30, 36, 0.12);
+    }
+
+    .eggs-scope .num-field:focus {
+      border-color: var(--amber-bright);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+    }
+
+    .clear-x {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-x:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .synced-line {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      text-align: center;
+    }
+
+    /* ---------------- STEPPER (- / +) FOR EGGS QTY ---------------- */
+    .stepper-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 54px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-btn {
+      appearance: none;
+      height: 50px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--amber-soft);
+      border-color: var(--amber-bright);
+      color: var(--amber);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .stepper-row .num-field {
+      text-align: center;
+    }
+
+    /* ---------------- QUICK TAP CHIPS ---------------- */
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      appearance: none;
+      flex: 1 0 auto;
+      min-width: 60px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--cream);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      transition: all 0.12s ease;
+    }
+
+    .chip small {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .chip:hover {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    .chip.chip-active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(139, 30, 36, 0.24);
+    }
+
+    .chip.chip-active small {
+      color: #FCE2E3;
+    }
+
+    .eggs-scope .chip:hover {
+      border-color: var(--amber-bright);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .eggs-scope .chip.chip-active {
+      background: linear-gradient(135deg, var(--amber) 0%, var(--amber-bright) 100%);
+      border-color: var(--amber);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(180, 83, 9, 0.24);
+    }
+
+    .eggs-scope .chip.chip-active small {
+      color: #FEF3C7;
+    }
+
+    .chip:active {
+      transform: scale(0.96);
+    }
+
+    /* ---------------- RESULT BOXES ---------------- */
+    .result-card {
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 14px;
+      border: 2px solid var(--crimson-line);
+      background: linear-gradient(180deg, var(--crimson-soft) 0%, #FFFFFF 100%);
+    }
+
+    .result-card.green {
+      border-color: var(--green-line);
+      background: linear-gradient(180deg, var(--green-soft) 0%, #FFFFFF 100%);
+    }
+
+    .result-card.amber {
+      border-color: var(--amber-line);
+      background: linear-gradient(180deg, var(--amber-soft) 0%, #FFFFFF 100%);
+    }
+
+    .res-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .res-big {
+      font-size: 2.3rem;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--crimson);
+      word-break: break-word;
+    }
+
+    .result-card.green .res-big { color: var(--green); }
+    .result-card.amber .res-big { color: var(--amber); }
+
+    .res-meta {
+      margin-top: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+    }
+
+    .res-meta strong {
+      color: var(--text);
+    }
+
+    .mini-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-stat {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .mini-stat.amber-stat {
+      border-color: var(--amber-line);
+    }
+
+    .mini-stat.return-stat {
+      background: var(--green-soft);
+      border-color: var(--green-line);
+    }
+
+    .mini-stat-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .mini-stat-val {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .mini-stat.return-stat .mini-stat-val {
+      color: var(--green);
+    }
+
+    /* Rate Finder Row */
+    .rf-rate-row {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px dashed var(--crimson-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rf-kg-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--green);
+    }
+
+    /* ---------------- BUTTONS ---------------- */
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.14s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+    /* Visually muted state that still allows tap-for-toast feedback */
+    .btn.is-inactive {
+      opacity: 0.48;
+      box-shadow: none;
+    }
+
+    .btn-block { width: 100%; margin-top: 12px; }
+
+    .btn-meat {
+      background: var(--crimson);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(139, 30, 36, 0.24);
+    }
+
+    .btn-meat:hover:not(:disabled):not(.is-inactive) { background: var(--crimson-dark); }
+
+    .btn-eggs {
+      background: linear-gradient(135deg, var(--amber) 0%, var(--amber-bright) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.24);
+    }
+
+    .btn-eggs:hover:not(:disabled):not(.is-inactive) { filter: brightness(0.94); }
+
+    .btn-soft {
+      background: var(--surface-muted);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+      min-height: 44px;
+      font-size: 0.86rem;
+    }
+
+    .btn-soft:hover:not(:disabled) { background: #EAE2D9; }
+
+    .btn-danger-soft {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1.5px solid var(--crimson-line);
+      min-height: 44px;
+      font-size: 0.86rem;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) { background: #FBE3E4; }
+
+    /* ---------------- COMBINED BILL CARD ---------------- */
+    .bill-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .bill-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bill-count-pill {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid var(--crimson-line);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .bill-empty {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: var(--radius-md);
+      background: var(--cream);
+      border: 1.5px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .bill-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .bill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .bi-left {
+      min-width: 0;
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bi-left .bi-detail {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .bi-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .bi-price {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .bi-del {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--crimson-line);
+      background: #FFFFFF;
+      color: var(--crimson);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bi-del:hover { background: var(--crimson-soft); }
+
+    .grand-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #231C19;
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .grand-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #E7D8C9;
+    }
+
+    .grand-val {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    /* Compact Inline Change Calculator */
+    .change-section {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--cream);
+      border: 1px solid var(--border);
+    }
+
+    .cash-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cash-inline .input-box {
+      flex: 1;
+    }
+
+    .cash-inline .num-field {
+      height: 44px;
+      font-size: 1.05rem;
+    }
+
+    .change-banner {
+      margin-top: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .change-banner.idle {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+
+    .change-banner.ok {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-line);
+    }
+
+    .change-banner.short {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid var(--crimson-line);
+    }
+
+    .change-banner strong {
+      font-size: 1.18rem;
+      font-weight: 900;
+    }
+
+    /* Non-blocking Clear Confirmation Strip */
+    .confirm-strip {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-line);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .confirm-strip.open { display: flex; }
+
+    .confirm-strip span {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .confirm-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .confirm-btns .btn {
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
+    .bill-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* ---------------- EDIT RATES MODAL ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 16, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      background: var(--crimson);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-sec-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rate-edit-row {
+      display: grid;
+      grid-template-columns: 1fr 94px 36px;
+      gap: 7px;
+      margin-bottom: 7px;
+      align-items: center;
+    }
+
+    .m-input {
+      width: 100%;
+      height: 40px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      padding: 0 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+
+    .m-input:focus {
+      border-color: var(--crimson);
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ---------------- TOAST NOTIFICATION ---------------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(90px);
+      background: #231C19;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ---------------- THERMAL PRINT RECEIPT (58mm / 80mm, TEXT-ONLY) ---------------- */
+    .print-receipt { display: none; }
+
+    @media print {
+      body { background: #FFFFFF; color: #000000; }
+      .app-header, .main-wrap, .modal-backdrop, .toast { display: none !important; }
+      .print-receipt {
+        display: block !important;
+        max-width: 76mm;
+        margin: 0 auto;
+        font-family: "Courier New", Courier, monospace;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: #000000;
+      }
+      .pr-center { text-align: center; }
+      .pr-shop { font-size: 17px; font-weight: bold; letter-spacing: 1px; margin: 0 0 2px; }
+      .print-receipt hr { border: none; border-top: 1px dashed #000; margin: 7px 0; }
+      .print-receipt table { width: 100%; border-collapse: collapse; }
+      .print-receipt td, .print-receipt th { padding: 3px 0; text-align: left; vertical-align: top; }
+      .print-receipt .num { text-align: right; white-space: nowrap; }
+      .pr-grand { font-size: 15px; font-weight: bold; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= CLEAN TEXT-ONLY HEADER ================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-text">
+        <h1 class="brand-title">KS MEAT MART</h1>
+        <p class="brand-sub">Counter Calculator</p>
+      </div>
+      <button type="button" class="header-rates-btn open-rates-modal" aria-label="Edit Meat and Egg Rates">
+        <span aria-hidden="true">⚙</span> Rates
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= SINGLE-COLUMN WORKSPACE ================= -->
+  <main class="main-wrap">
+
+    <!-- 2-MODE TOP SWITCHER: MEAT vs EGGS -->
+    <div class="mode-switcher" role="tablist" aria-label="Select Calculator Type">
+      <button type="button" class="mode-btn active-meat" id="switchMeatBtn" role="tab" aria-selected="true">
+        <span aria-hidden="true">🥩</span> Meat
+      </button>
+      <button type="button" class="mode-btn" id="switchEggsBtn" role="tab" aria-selected="false">
+        <span aria-hidden="true">🥚</span> Eggs
+      </button>
+    </div>
+
+    <!-- MAIN CALCULATOR CARD -->
+    <section class="card">
+
+      <!-- ==================== MEAT CALCULATOR ==================== -->
+      <div class="section-view active" id="meatView">
+        <!-- Horizontal Editable Meat Rate Pills -->
+        <div class="pills-header">
+          <span class="small-label">Select Meat Item</span>
+          <span class="small-label" id="meatSelectedLabel" style="color:var(--crimson);">Chicken</span>
+        </div>
+        <div class="pills-scroll" id="meatPills"></div>
+
+        <!-- Single Rate (₹/kg) Input -->
+        <div class="field">
+          <div class="field-top">
+            <label class="field-label" for="meatRate">Rate (₹ / kg)</label>
+          </div>
+          <div class="input-box">
+            <span class="in-prefix">₹</span>
+            <input type="number" inputmode="decimal" min="0" step="any" id="meatRate" class="num-field pl pr-clear tabular" placeholder="0" />
+            <button type="button" class="clear-x" data-clear="meatRate" aria-label="Clear meat rate">&times;</button>
+          </div>
+        </div>
+
+        <!-- 3-Tab Meat Sub-Mode Switcher -->
+        <div class="sub-tabs cols-3" role="tablist" aria-label="Meat calculation mode">
+          <button type="button" class="sub-tab-btn active-meat" data-meat-tab="w2p">Weight → Price</button>
+          <button type="button" class="sub-tab-btn" data-meat-tab="p2w">Price → Weight</button>
+          <button type="button" class="sub-tab-btn" data-meat-tab="wtp">Wt ÷ Price</button>
+        </div>
+
+        <!-- MEAT SUB-TAB 1: WEIGHT -> PRICE (Side-by-Side Kg & Grams, Empty by Default) -->
+        <div class="sub-panel active" id="meat-w2p">
+          <div class="field">
+            <div class="field-top">
+              <span class="field-label">Weight</span>
+              <button type="button" class="clear-action-btn" id="clearW2pWeightBtn">✕ Clear Weight</button>
+            </div>
+
+            <div class="dual-weight-grid">
+              <div>
+                <label class="sub-input-label" for="mW2pKg">Kilograms (kg)</label>
+                <div class="input-box">
+                  <input type="number" inputmode="decimal" min="0" step="any" id="mW2pKg" class="num-field pr tabular" value="" placeholder="0" />
+                  <span class="in-suffix">kg</span>
+                </div>
+              </div>
+              <div>
+                <label class="sub-input-label" for="mW2pGrams">Grams (g)</label>
+                <div class="input-box">
+                  <input type="number" inputmode="decimal" min="0" step="any" id="mW2pGrams" class="num-field pr tabular" value="" placeholder="0" />
+                  <span class="in-suffix">g</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Weight Chips -->
+            <div class="chips-grid" id="meatQuickWeights">
+              <button type="button" class="chip" data-kg="" data-g="100">100g</button>
+              <button type="button" class="chip" data-kg="" data-g="250">250g</button>
+              <button type="button" class="chip" data-kg="" data-g="500">500g</button>
+              <button type="button" class="chip" data-kg="" data-g="750">750g</button>
+              <button type="button" class="chip" data-kg="1" data-g="">1 kg</button>
+              <button type="button" class="chip" data-kg="1" data-g="500">1.5 kg</button>
+              <button type="button" class="chip" data-kg="2" data-g="">2 kg</button>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <div class="res-kicker">Counter Price</div>
+            <div class="res-big tabular" id="mW2pTotal">₹0</div>
+            <div class="res-meta tabular">
+              <span>Exact: <strong id="mW2pExact">₹0.00</strong></span>
+              <span>Weight: <strong id="mW2pWeightOut">—</strong></span>
+            </div>
+            <button type="button" class="btn btn-meat btn-block is-inactive" id="mW2pAddBtn" aria-disabled="true">+ Add to Bill</button>
+          </div>
+        </div>
+
+        <!-- MEAT SUB-TAB 2: PRICE -> WEIGHT (Empty by Default) -->
+        <div class="sub-panel" id="meat-p2w">
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="mP2wBudget">Customer Budget (₹)</label>
+              <button type="button" class="clear-action-btn" id="clearP2wBtn">✕ Clear</button>
+            </div>
+            <div class="input-box">
+              <span class="in-prefix">₹</span>
+              <input type="number" inputmode="decimal" min="0" step="any" id="mP2wBudget" class="num-field pl tabular" value="" placeholder="0" />
+            </div>
+
+            <div class="chips-grid" id="meatQuickBudgets">
+              <button type="button" class="chip" data-amt="50">₹50</button>
+              <button type="button" class="chip" data-amt="100">₹100</button>
+              <button type="button" class="chip" data-amt="200">₹200</button>
+              <button type="button" class="chip" data-amt="500">₹500</button>
+              <button type="button" class="chip" data-amt="1000">₹1000</button>
+            </div>
+          </div>
+
+          <div class="result-card green">
+            <div class="res-kicker">Weight to Weigh</div>
+            <div class="res-big tabular" id="mP2wGrams">—</div>
+            <div class="res-meta tabular">
+              <span>In Kg: <strong id="mP2wKg">—</strong></span>
+              <span id="mP2wHint">Enter budget to calculate</span>
+            </div>
+            <button type="button" class="btn btn-meat btn-block is-inactive" id="mP2wAddBtn" aria-disabled="true">+ Add to Bill</button>
+          </div>
+        </div>
+
+        <!-- MEAT SUB-TAB 3: WT ÷ PRICE (RATE FINDER, Empty by Default) -->
+        <div class="sub-panel" id="meat-wtp">
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="mWtpWeight">Weight</label>
+              <div class="field-controls">
+                <div class="unit-switch" role="group" aria-label="Rate finder weight unit">
+                  <button type="button" class="unit-opt active" data-wtp-unit="g">g</button>
+                  <button type="button" class="unit-opt" data-wtp-unit="kg">kg</button>
+                </div>
+                <button type="button" class="clear-action-btn" id="clearWtpWeightBtn">✕ Clear Weight</button>
+              </div>
+            </div>
+            <div class="input-box">
+              <input type="number" inputmode="decimal" min="0" step="any" id="mWtpWeight" class="num-field pr tabular" value="" placeholder="0" />
+              <span class="in-suffix" id="mWtpUnitLabel">g</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="mWtpPrice">Total Price (₹)</label>
+            </div>
+            <div class="input-box">
+              <span class="in-prefix">₹</span>
+              <input type="number" inputmode="decimal" min="0" step="any" id="mWtpPrice" class="num-field pl pr-clear tabular" value="" placeholder="0" />
+              <button type="button" class="clear-x" data-clear="mWtpPrice" aria-label="Clear price">&times;</button>
+            </div>
+          </div>
+
+          <div class="result-card">
+            <div class="res-kicker">Weight ÷ Price (Grams per ₹1)</div>
+            <div class="res-big tabular" id="mWtpPerRupee">—</div>
+
+            <div class="rf-rate-row">
+              <div>
+                <div class="res-kicker" style="margin-bottom:1px;">Effective Rate / Kg</div>
+                <div class="rf-kg-val tabular" id="mWtpRateKg">₹0 / kg</div>
+              </div>
+              <button type="button" class="btn btn-soft" id="useFoundRateBtn" disabled>Use This Rate</button>
+            </div>
+
+            <div class="mini-stats-grid tabular">
+              <div class="mini-stat">
+                <div class="mini-stat-label">250g Rate</div>
+                <div class="mini-stat-val" id="mWtpRate250">₹0</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label">500g Rate</div>
+                <div class="mini-stat-val" id="mWtpRate500">₹0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== EGGS CALCULATOR ==================== -->
+      <div class="section-view eggs-scope" id="eggsView">
+        <!-- Quick Egg Type Pills -->
+        <div class="pills-header">
+          <span class="small-label">Select Egg Type</span>
+          <span class="small-label" id="eggSelectedLabel" style="color:var(--amber);">White Eggs</span>
+        </div>
+        <div class="pills-scroll" id="eggPills"></div>
+
+        <!-- Flexible Egg Rate Box (Per Egg / Dozen / Tray) -->
+        <div class="field">
+          <div class="field-top">
+            <label class="field-label" for="eggRateInput">Egg Rate (₹)</label>
+            <div class="unit-switch" role="group" aria-label="Egg pricing unit">
+              <button type="button" class="unit-opt active-amber" data-egg-unit="1">Per Egg</button>
+              <button type="button" class="unit-opt" data-egg-unit="12">Dozen (12)</button>
+              <button type="button" class="unit-opt" data-egg-unit="30">Tray (30)</button>
+            </div>
+          </div>
+          <div class="input-box">
+            <span class="in-prefix">₹</span>
+            <input type="number" inputmode="decimal" min="0" step="any" id="eggRateInput" class="num-field pl pr-clear tabular" placeholder="0" />
+            <button type="button" class="clear-x" data-clear="eggRateInput" aria-label="Clear egg rate">&times;</button>
+          </div>
+          <div class="synced-line tabular" id="eggSyncedRates">₹6/egg • ₹72/dozen • ₹180/tray</div>
+        </div>
+
+        <!-- 2-Tab Eggs Mode Switcher -->
+        <div class="sub-tabs cols-2" role="tablist" aria-label="Eggs calculation mode">
+          <button type="button" class="sub-tab-btn active-eggs" data-egg-tab="q2p">Qty → Price</button>
+          <button type="button" class="sub-tab-btn" data-egg-tab="p2q">Price → Qty</button>
+        </div>
+
+        <!-- EGGS SUB-TAB 1: QTY -> PRICE (Empty by Default) -->
+        <div class="sub-panel active" id="egg-q2p">
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="eggQtyInput">Number of Eggs</label>
+              <button type="button" class="clear-action-btn" id="clearEggQtyBtn">✕ Clear</button>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" id="eggQtyMinus" aria-label="Decrease eggs">−</button>
+              <input type="number" inputmode="numeric" min="0" step="1" id="eggQtyInput" class="num-field tabular" value="" placeholder="0" />
+              <button type="button" class="step-btn" id="eggQtyPlus" aria-label="Increase eggs">+</button>
+            </div>
+
+            <div class="chips-grid" id="eggQuickQty">
+              <button type="button" class="chip" data-qty="2">2</button>
+              <button type="button" class="chip" data-qty="4">4</button>
+              <button type="button" class="chip" data-qty="6">6</button>
+              <button type="button" class="chip" data-qty="12">12<small>Dozen</small></button>
+              <button type="button" class="chip" data-qty="30">30<small>Tray</small></button>
+            </div>
+          </div>
+
+          <div class="result-card amber">
+            <div class="res-kicker">Total Price</div>
+            <div class="res-big tabular" id="eggQ2pTotal">₹0</div>
+            <div class="res-meta tabular">
+              <span id="eggQ2pSummary">Enter egg quantity to calculate</span>
+            </div>
+            <button type="button" class="btn btn-eggs btn-block is-inactive" id="eggQ2pAddBtn" aria-disabled="true">+ Add to Bill</button>
+          </div>
+        </div>
+
+        <!-- EGGS SUB-TAB 2: PRICE -> QTY (Empty by Default) -->
+        <div class="sub-panel" id="egg-p2q">
+          <div class="field">
+            <div class="field-top">
+              <label class="field-label" for="eggBudgetInput">Customer Budget (₹)</label>
+              <button type="button" class="clear-action-btn" id="clearEggBudgetBtn">✕ Clear</button>
+            </div>
+            <div class="input-box">
+              <span class="in-prefix">₹</span>
+              <input type="number" inputmode="decimal" min="0" step="any" id="eggBudgetInput" class="num-field pl tabular" value="" placeholder="0" />
+            </div>
+
+            <div class="chips-grid" id="eggQuickBudgets">
+              <button type="button" class="chip" data-amt="20">₹20</button>
+              <button type="button" class="chip" data-amt="50">₹50</button>
+              <button type="button" class="chip" data-amt="100">₹100</button>
+              <button type="button" class="chip" data-amt="200">₹200</button>
+            </div>
+          </div>
+
+          <div class="result-card amber">
+            <div class="res-kicker">Whole Eggs to Give</div>
+            <div class="res-big tabular" id="eggP2qWhole">—</div>
+
+            <div class="mini-stats-grid tabular">
+              <div class="mini-stat amber-stat">
+                <div class="mini-stat-label">Total Cost</div>
+                <div class="mini-stat-val" id="eggP2qCost">₹0</div>
+              </div>
+              <div class="mini-stat return-stat">
+                <div class="mini-stat-label">Change to Return</div>
+                <div class="mini-stat-val" id="eggP2qReturn">₹0</div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-eggs btn-block is-inactive" id="eggP2qAddBtn" aria-disabled="true">+ Add to Bill</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMBINED CUSTOMER BILL & CHANGE CALCULATOR ================= -->
+    <section class="card" id="billCard">
+      <div class="bill-head">
+        <h2 class="bill-title">
+          Customer Bill
+          <span class="bill-count-pill tabular" id="billCountPill">0 items</span>
+        </h2>
+      </div>
+
+      <div id="billListWrap"></div>
+
+      <div class="grand-bar">
+        <span class="grand-label">Grand Total</span>
+        <span class="grand-val tabular" id="billGrandTotal">₹0</span>
+      </div>
+
+      <!-- Inline Change Calculator -->
+      <div class="change-section">
+        <div class="field-top" style="margin-bottom:5px;">
+          <label class="field-label" for="cashInput" style="font-size:0.8rem;">Cash Received (₹)</label>
+        </div>
+        <div class="cash-inline">
+          <div class="input-box">
+            <span class="in-prefix" style="font-size:0.95rem;">₹</span>
+            <input type="number" inputmode="decimal" min="0" step="any" id="cashInput" class="num-field pl pr-clear tabular" value="" placeholder="0" />
+            <button type="button" class="clear-x" data-clear="cashInput" aria-label="Clear cash received">&times;</button>
+          </div>
+        </div>
+
+        <div class="chips-grid" id="cashQuickChips" style="margin-top:8px;">
+          <button type="button" class="chip" data-cash="exact" style="min-height:38px;">Exact</button>
+          <button type="button" class="chip" data-cash="100" style="min-height:38px;">₹100</button>
+          <button type="button" class="chip" data-cash="200" style="min-height:38px;">₹200</button>
+          <button type="button" class="chip" data-cash="500" style="min-height:38px;">₹500</button>
+        </div>
+
+        <div class="change-banner idle tabular" id="changeBanner">
+          <span id="changeText">Change to Return</span>
+          <strong id="changeValue">₹0</strong>
+        </div>
+      </div>
+
+      <!-- Non-blocking Clear Bill Confirmation -->
+      <div class="confirm-strip" id="clearConfirmStrip">
+        <span>Clear all bill items?</span>
+        <div class="confirm-btns">
+          <button type="button" class="btn btn-soft" id="cancelClearBtn">Cancel</button>
+          <button type="button" class="btn btn-meat" id="confirmClearBtn">Yes, Clear</button>
+        </div>
+      </div>
+
+      <!-- 3-Button Bill Action Bar -->
+      <div class="bill-actions">
+        <button type="button" class="btn btn-danger-soft" id="clearBillBtn" disabled>Clear Bill</button>
+        <button type="button" class="btn btn-soft" id="copyBillBtn" disabled>Copy</button>
+        <button type="button" class="btn btn-soft" id="printBillBtn" disabled>Print</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= EDIT RATES MODAL (NO LOGO SECTION) ================= -->
+  <div class="modal-backdrop" id="ratesModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Edit Daily Rates</h3>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Meat Rates Editor -->
+        <div>
+          <div class="modal-sec-title">
+            <span>Meat Rates (₹ / kg)</span>
+            <button type="button" class="link-btn" id="addMeatRateRowBtn">+ Add Item</button>
+          </div>
+          <div id="meatRatesEditor"></div>
+        </div>
+
+        <!-- Egg Rates Editor -->
+        <div>
+          <div class="modal-sec-title">
+            <span>Egg Rates (₹ / egg)</span>
+            <button type="button" class="link-btn" id="addEggRateRowBtn">+ Add Item</button>
+          </div>
+          <div id="eggRatesEditor"></div>
+        </div>
+
+        <!-- Non-blocking Reset Defaults Confirmation -->
+        <div class="confirm-strip" id="resetRatesConfirm">
+          <span>Restore default meat &amp; egg rates?</span>
+          <div class="confirm-btns">
+            <button type="button" class="btn btn-soft" id="cancelResetRatesBtn">Cancel</button>
+            <button type="button" class="btn btn-meat" id="confirmResetRatesBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger-soft" id="resetRatesBtn" style="min-height:42px;">Reset Defaults</button>
+        <button type="button" class="btn btn-meat" id="saveRatesBtn" style="min-height:42px;padding:0 20px;">Save Rates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thermal Print Receipt (Text-Only Header) -->
+  <div class="print-receipt" id="printReceipt"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KS MEAT MART COUNTER CALCULATOR — MEAT & EGGS
+     * 100% Offline • Zero Default Weights • Clear Weight Controls • Text-Only
+     * =========================================================================
+     */
+    (function () {
+      'use strict';
+
+      /* ---------------- STORAGE KEYS & DEFAULTS ---------------- */
+      const KEY_MEAT_RATES = 'ks_mm_meat_rates_v3';
+      const KEY_EGG_RATES  = 'ks_mm_egg_rates_v3';
+      const KEY_BILL       = 'ks_mm_bill_v3';
+
+      const DEFAULT_MEAT_RATES = [
+        { id: 'm1', name: 'Chicken',    rate: 220 },
+        { id: 'm2', name: 'Boneless',   rate: 320 },
+        { id: 'm3', name: 'Mutton',     rate: 800 },
+        { id: 'm4', name: 'Fish',       rate: 300 },
+        { id: 'm5', name: 'Liver/Paya', rate: 350 }
+      ];
+
+      const DEFAULT_EGG_RATES = [
+        { id: 'e1', name: 'White Eggs',        rate: 6 },
+        { id: 'e2', name: 'Desi / Brown Eggs', rate: 10 }
+      ];
+
+      /* ---------------- APP STATE ---------------- */
+      const state = {
+        mode: 'meat', // 'meat' | 'eggs'
+        meatRates: loadJSON(KEY_MEAT_RATES, DEFAULT_MEAT_RATES),
+        eggRates:  loadJSON(KEY_EGG_RATES, DEFAULT_EGG_RATES),
+        bill:      loadJSON(KEY_BILL, []),
+
+        // Meat state
+        meatSubTab: 'w2p',
+        selectedMeatId: null,
+        selectedMeatName: 'Chicken',
+        wtpUnit: 'g',
+        foundKgRate: 0,
+
+        // Eggs state
+        eggSubTab: 'q2p',
+        selectedEggId: null,
+        selectedEggName: 'White Eggs',
+        eggUnitDivisor: 1, // 1 | 12 | 30
+        eggPerUnitRate: 6
+      };
+
+      /* ---------------- SAFE STORAGE & FORMATTING HELPERS ---------------- */
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return JSON.parse(JSON.stringify(fallback));
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : JSON.parse(JSON.stringify(fallback));
+        } catch {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      function posNum(val) {
+        const n = parseFloat(val);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+
+      function cleanNum(n, maxDec = 2) {
+        if (!Number.isFinite(n)) return '0';
+        const factor = Math.pow(10, maxDec);
+        const rounded = Math.round(n * factor) / factor;
+        return Number.isInteger(rounded)
+          ? String(rounded)
+          : rounded.toFixed(maxDec).replace(/0+$/, '').replace(/\.$/, '');
+      }
+
+      function fmtRs(amount, forceDec = null) {
+        if (!Number.isFinite(amount)) return '₹0';
+        const roundedCheck = Math.round(amount * 100) / 100;
+        const dec = forceDec !== null ? forceDec : (Number.isInteger(roundedCheck) ? 0 : 2);
+        return '₹' + amount.toLocaleString('en-IN', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        });
+      }
+
+      function fmtGrams(g) {
+        const rg = Math.round(g);
+        if (rg <= 0) return '—';
+        if (rg < 1000) return `${rg} g`;
+        const kg = Math.floor(rg / 1000);
+        const rem = rg % 1000;
+        return rem === 0 ? `${kg} kg` : `${kg} kg ${rem} g`;
+      }
+
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function setBtnActive(btn, isActive) {
+        btn.classList.toggle('is-inactive', !isActive);
+        btn.setAttribute('aria-disabled', String(!isActive));
+      }
+
+      function clearChipHighlights(container) {
+        container.querySelectorAll('.chip').forEach((c) => c.classList.remove('chip-active'));
+      }
+
+      let toastTimer = null;
+      const toastEl = document.getElementById('toast');
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+      }
+
+      /* ---------------- DOM REFERENCES ---------------- */
+      const switchMeatBtn     = document.getElementById('switchMeatBtn');
+      const switchEggsBtn     = document.getElementById('switchEggsBtn');
+      const meatView          = document.getElementById('meatView');
+      const eggsView          = document.getElementById('eggsView');
+
+      // Meat DOM
+      const meatPills         = document.getElementById('meatPills');
+      const meatRate          = document.getElementById('meatRate');
+      const meatSelectedLabel = document.getElementById('meatSelectedLabel');
+
+      const mW2pKg            = document.getElementById('mW2pKg');
+      const mW2pGrams         = document.getElementById('mW2pGrams');
+      const clearW2pWeightBtn = document.getElementById('clearW2pWeightBtn');
+      const meatQuickWeights  = document.getElementById('meatQuickWeights');
+      const mW2pTotal         = document.getElementById('mW2pTotal');
+      const mW2pExact         = document.getElementById('mW2pExact');
+      const mW2pWeightOut     = document.getElementById('mW2pWeightOut');
+      const mW2pAddBtn        = document.getElementById('mW2pAddBtn');
+
+      const mP2wBudget        = document.getElementById('mP2wBudget');
+      const clearP2wBtn       = document.getElementById('clearP2wBtn');
+      const meatQuickBudgets  = document.getElementById('meatQuickBudgets');
+      const mP2wGrams         = document.getElementById('mP2wGrams');
+      const mP2wKg            = document.getElementById('mP2wKg');
+      const mP2wHint          = document.getElementById('mP2wHint');
+      const mP2wAddBtn        = document.getElementById('mP2wAddBtn');
+
+      const mWtpWeight        = document.getElementById('mWtpWeight');
+      const mWtpUnitLabel     = document.getElementById('mWtpUnitLabel');
+      const clearWtpWeightBtn = document.getElementById('clearWtpWeightBtn');
+      const mWtpPrice         = document.getElementById('mWtpPrice');
+      const mWtpPerRupee      = document.getElementById('mWtpPerRupee');
+      const mWtpRateKg        = document.getElementById('mWtpRateKg');
+      const mWtpRate250       = document.getElementById('mWtpRate250');
+      const mWtpRate500       = document.getElementById('mWtpRate500');
+      const useFoundRateBtn   = document.getElementById('useFoundRateBtn');
+
+      // Eggs DOM
+      const eggPills          = document.getElementById('eggPills');
+      const eggRateInput      = document.getElementById('eggRateInput');
+      const eggSyncedRates    = document.getElementById('eggSyncedRates');
+      const eggSelectedLabel  = document.getElementById('eggSelectedLabel');
+
+      const eggQtyInput       = document.getElementById('eggQtyInput');
+      const eggQtyMinus       = document.getElementById('eggQtyMinus');
+      const eggQtyPlus        = document.getElementById('eggQtyPlus');
+      const clearEggQtyBtn    = document.getElementById('clearEggQtyBtn');
+      const eggQuickQty       = document.getElementById('eggQuickQty');
+      const eggQ2pTotal       = document.getElementById('eggQ2pTotal');
+      const eggQ2pSummary     = document.getElementById('eggQ2pSummary');
+      const eggQ2pAddBtn      = document.getElementById('eggQ2pAddBtn');
+
+      const eggBudgetInput    = document.getElementById('eggBudgetInput');
+      const clearEggBudgetBtn = document.getElementById('clearEggBudgetBtn');
+      const eggQuickBudgets   = document.getElementById('eggQuickBudgets');
+      const eggP2qWhole       = document.getElementById('eggP2qWhole');
+      const eggP2qCost        = document.getElementById('eggP2qCost');
+      const eggP2qReturn      = document.getElementById('eggP2qReturn');
+      const eggP2qAddBtn      = document.getElementById('eggP2qAddBtn');
+
+      // Bill DOM
+      const billCountPill     = document.getElementById('billCountPill');
+      const billListWrap      = document.getElementById('billListWrap');
+      const billGrandTotal    = document.getElementById('billGrandTotal');
+      const cashInput         = document.getElementById('cashInput');
+      const changeBanner      = document.getElementById('changeBanner');
+      const changeText        = document.getElementById('changeText');
+      const changeValue       = document.getElementById('changeValue');
+      const clearBillBtn      = document.getElementById('clearBillBtn');
+      const clearConfirmStrip = document.getElementById('clearConfirmStrip');
+      const cancelClearBtn    = document.getElementById('cancelClearBtn');
+      const confirmClearBtn   = document.getElementById('confirmClearBtn');
+      const copyBillBtn       = document.getElementById('copyBillBtn');
+      const printBillBtn      = document.getElementById('printBillBtn');
+      const printReceipt      = document.getElementById('printReceipt');
+
+      // Modal DOM
+      const ratesModal           = document.getElementById('ratesModal');
+      const closeModalBtn        = document.getElementById('closeModalBtn');
+      const meatRatesEditor      = document.getElementById('meatRatesEditor');
+      const eggRatesEditor       = document.getElementById('eggRatesEditor');
+      const addMeatRateRowBtn    = document.getElementById('addMeatRateRowBtn');
+      const addEggRateRowBtn     = document.getElementById('addEggRateRowBtn');
+      const resetRatesBtn        = document.getElementById('resetRatesBtn');
+      const resetRatesConfirm    = document.getElementById('resetRatesConfirm');
+      const cancelResetRatesBtn  = document.getElementById('cancelResetRatesBtn');
+      const confirmResetRatesBtn = document.getElementById('confirmResetRatesBtn');
+      const saveRatesBtn         = document.getElementById('saveRatesBtn');
+
+      /* =========================================================================
+         1. TOP MODE SWITCHER (MEAT vs EGGS) & INLINE CLEAR-X BUTTONS
+         ========================================================================= */
+      function setMainMode(mode) {
+        state.mode = mode;
+        const isMeat = mode === 'meat';
+        switchMeatBtn.className = 'mode-btn' + (isMeat ? ' active-meat' : '');
+        switchEggsBtn.className = 'mode-btn' + (!isMeat ? ' active-eggs' : '');
+        switchMeatBtn.setAttribute('aria-selected', String(isMeat));
+        switchEggsBtn.setAttribute('aria-selected', String(!isMeat));
+        meatView.classList.toggle('active', isMeat);
+        eggsView.classList.toggle('active', !isMeat);
+      }
+
+      switchMeatBtn.addEventListener('click', () => setMainMode('meat'));
+      switchEggsBtn.addEventListener('click', () => setMainMode('eggs'));
+
+      document.querySelectorAll('.clear-x').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const el = document.getElementById(btn.dataset.clear);
+          if (!el) return;
+          el.value = '';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.focus();
+        });
+      });
+
+      /* =========================================================================
+         2. MEAT CALCULATOR LOGIC
+         ========================================================================= */
+      function renderMeatPills() {
+        meatPills.innerHTML = '';
+        state.meatRates.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item-pill' + (state.selectedMeatId === item.id ? ' meat-active' : '');
+          btn.innerHTML = `
+            <span class="p-name">${esc(item.name)}</span>
+            <span class="p-rate tabular">₹${cleanNum(item.rate)}/kg</span>
+          `;
+          btn.addEventListener('click', () => selectMeatPreset(item));
+          meatPills.appendChild(btn);
+        });
+      }
+
+      function selectMeatPreset(item) {
+        state.selectedMeatId = item.id;
+        state.selectedMeatName = item.name;
+        meatRate.value = cleanNum(item.rate);
+        meatSelectedLabel.textContent = item.name;
+        renderMeatPills();
+        // Recalculate using current user-entered weight/budget (never injects a default weight)
+        calcMeatW2P();
+        calcMeatP2W();
+      }
+
+      meatRate.addEventListener('input', () => {
+        const val = posNum(meatRate.value);
+        const active = state.meatRates.find((m) => m.id === state.selectedMeatId && Number(m.rate) === val);
+        if (!active) {
+          state.selectedMeatId = null;
+          renderMeatPills();
+        }
+        calcMeatW2P();
+        calcMeatP2W();
+      });
+
+      // Meat Sub-Tabs
+      document.querySelectorAll('[data-meat-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.meatTab;
+          state.meatSubTab = tab;
+          document.querySelectorAll('[data-meat-tab]').forEach((b) => {
+            b.classList.toggle('active-meat', b.dataset.meatTab === tab);
+          });
+          ['w2p', 'p2w', 'wtp'].forEach((t) => {
+            document.getElementById('meat-' + t).classList.toggle('active', t === tab);
+          });
+        });
+      });
+
+      /* --- Meat Sub-Tab 1: Weight -> Price (Side-by-Side Kg & Grams) --- */
+      function getMeatW2pTotalGrams() {
+        const kgVal = posNum(mW2pKg.value);
+        const gVal  = posNum(mW2pGrams.value);
+        return (kgVal * 1000) + gVal;
+      }
+
+      function calcMeatW2P() {
+        const rate = posNum(meatRate.value);
+        const totalGrams = getMeatW2pTotalGrams();
+
+        if (rate <= 0 || totalGrams <= 0) {
+          mW2pTotal.textContent = '₹0';
+          mW2pExact.textContent = '₹0.00';
+          mW2pWeightOut.textContent = totalGrams > 0 ? fmtGrams(totalGrams) : '—';
+          setBtnActive(mW2pAddBtn, false);
+          return;
+        }
+
+        const exact = (totalGrams / 1000) * rate;
+        const rounded = Math.round(exact);
+        mW2pTotal.textContent = fmtRs(rounded, 0);
+        mW2pExact.textContent = fmtRs(exact, 2);
+        mW2pWeightOut.textContent = `${fmtGrams(totalGrams)} (${(totalGrams / 1000).toFixed(3)} kg)`;
+        setBtnActive(mW2pAddBtn, true);
+      }
+
+      // Clear Weight button in Weight -> Price
+      clearW2pWeightBtn.addEventListener('click', () => {
+        mW2pKg.value = '';
+        mW2pGrams.value = '';
+        clearChipHighlights(meatQuickWeights);
+        calcMeatW2P();
+        mW2pGrams.focus();
+      });
+
+      // Manual editing clears chip highlight
+      [mW2pKg, mW2pGrams].forEach((inputEl) => {
+        inputEl.addEventListener('input', () => {
+          clearChipHighlights(meatQuickWeights);
+          calcMeatW2P();
+        });
+      });
+
+      // Quick weight chips fill Kg & Grams cleanly
+      meatQuickWeights.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          clearChipHighlights(meatQuickWeights);
+          chip.classList.add('chip-active');
+          mW2pKg.value = chip.dataset.kg;
+          mW2pGrams.value = chip.dataset.g;
+          calcMeatW2P();
+        });
+      });
+
+      mW2pAddBtn.addEventListener('click', () => {
+        const rate = posNum(meatRate.value);
+        const totalGrams = getMeatW2pTotalGrams();
+        if (rate <= 0) {
+          toast('Enter rate per kg first');
+          return;
+        }
+        if (totalGrams <= 0) {
+          toast('Enter weight first');
+          return;
+        }
+        const price = Math.round((totalGrams / 1000) * rate);
+        addBillItem({
+          type: 'meat',
+          name: state.selectedMeatName || 'Meat',
+          detail: fmtGrams(totalGrams),
+          sub: `@ ₹${cleanNum(rate)}/kg`,
+          price: price
+        });
+      });
+
+      /* --- Meat Sub-Tab 2: Price -> Weight --- */
+      function calcMeatP2W() {
+        const rate = posNum(meatRate.value);
+        const budget = posNum(mP2wBudget.value);
+
+        if (rate <= 0 || budget <= 0) {
+          mP2wGrams.textContent = '—';
+          mP2wKg.textContent = '—';
+          mP2wHint.textContent = rate <= 0 ? 'Enter rate/kg' : 'Enter budget to calculate';
+          setBtnActive(mP2wAddBtn, false);
+          return;
+        }
+
+        const kg = budget / rate;
+        const grams = Math.round(kg * 1000);
+        mP2wGrams.textContent = `${grams.toLocaleString('en-IN')} g`;
+        mP2wKg.textContent = `${kg.toFixed(3)} kg`;
+        mP2wHint.textContent = grams >= 1000 ? `Scale: ${fmtGrams(grams)}` : `₹${cleanNum(budget)} ÷ ₹${cleanNum(rate)}/kg`;
+        setBtnActive(mP2wAddBtn, true);
+      }
+
+      clearP2wBtn.addEventListener('click', () => {
+        mP2wBudget.value = '';
+        clearChipHighlights(meatQuickBudgets);
+        calcMeatP2W();
+        mP2wBudget.focus();
+      });
+
+      mP2wBudget.addEventListener('input', () => {
+        clearChipHighlights(meatQuickBudgets);
+        calcMeatP2W();
+      });
+
+      meatQuickBudgets.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          clearChipHighlights(meatQuickBudgets);
+          chip.classList.add('chip-active');
+          mP2wBudget.value = chip.dataset.amt;
+          calcMeatP2W();
+        });
+      });
+
+      mP2wAddBtn.addEventListener('click', () => {
+        const rate = posNum(meatRate.value);
+        const budget = posNum(mP2wBudget.value);
+        if (rate <= 0) {
+          toast('Enter rate per kg first');
+          return;
+        }
+        if (budget <= 0) {
+          toast('Enter customer budget first');
+          return;
+        }
+        const grams = Math.round((budget / rate) * 1000);
+        addBillItem({
+          type: 'meat',
+          name: state.selectedMeatName || 'Meat',
+          detail: fmtGrams(grams),
+          sub: `@ ₹${cleanNum(rate)}/kg`,
+          price: Math.round(budget * 100) / 100
+        });
+      });
+
+      /* --- Meat Sub-Tab 3: Wt ÷ Price (Rate Finder) --- */
+      document.querySelectorAll('[data-wtp-unit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.wtpUnit = btn.dataset.wtpUnit;
+          document.querySelectorAll('[data-wtp-unit]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.wtpUnit === state.wtpUnit);
+          });
+          mWtpUnitLabel.textContent = state.wtpUnit;
+          calcMeatWtp();
+        });
+      });
+
+      // Clear Weight button in Wt ÷ Price (clears both weight & price inputs)
+      clearWtpWeightBtn.addEventListener('click', () => {
+        mWtpWeight.value = '';
+        mWtpPrice.value = '';
+        calcMeatWtp();
+        mWtpWeight.focus();
+      });
+
+      function calcMeatWtp() {
+        const rawW = posNum(mWtpWeight.value);
+        const price = posNum(mWtpPrice.value);
+
+        if (rawW <= 0 || price <= 0) {
+          mWtpPerRupee.textContent = '—';
+          mWtpRateKg.textContent = '₹0 / kg';
+          mWtpRate250.textContent = '₹0';
+          mWtpRate500.textContent = '₹0';
+          state.foundKgRate = 0;
+          useFoundRateBtn.disabled = true;
+          return;
+        }
+
+        const grams = state.wtpUnit === 'kg' ? rawW * 1000 : rawW;
+        const kg = grams / 1000;
+        const gramsPerRupee = grams / price;
+        const ratePerKg = price / kg;
+
+        mWtpPerRupee.textContent = `${gramsPerRupee.toFixed(2)} g / ₹1`;
+        mWtpRateKg.textContent = `${fmtRs(ratePerKg)} / kg`;
+        mWtpRate250.textContent = fmtRs(ratePerKg * 0.25);
+        mWtpRate500.textContent = fmtRs(ratePerKg * 0.5);
+        state.foundKgRate = Math.round(ratePerKg * 100) / 100;
+        useFoundRateBtn.disabled = false;
+      }
+
+      mWtpWeight.addEventListener('input', calcMeatWtp);
+      mWtpPrice.addEventListener('input', calcMeatWtp);
+
+      useFoundRateBtn.addEventListener('click', () => {
+        if (state.foundKgRate <= 0) return;
+        const roundedRate = Math.round(state.foundKgRate);
+        meatRate.value = String(roundedRate);
+        state.selectedMeatId = null;
+        renderMeatPills();
+        calcMeatW2P();
+        calcMeatP2W();
+        toast(`Rate set to ₹${roundedRate}/kg`);
+      });
+
+      /* =========================================================================
+         3. EGGS CALCULATOR LOGIC
+         ========================================================================= */
+      function renderEggPills() {
+        eggPills.innerHTML = '';
+        state.eggRates.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item-pill' + (state.selectedEggId === item.id ? ' eggs-active' : '');
+          btn.innerHTML = `
+            <span class="p-name">${esc(item.name)}</span>
+            <span class="p-rate tabular">₹${cleanNum(item.rate)}/egg</span>
+          `;
+          btn.addEventListener('click', () => selectEggPreset(item));
+          eggPills.appendChild(btn);
+        });
+      }
+
+      function selectEggPreset(item) {
+        state.selectedEggId = item.id;
+        state.selectedEggName = item.name;
+        state.eggPerUnitRate = Number(item.rate) || 0;
+        eggSelectedLabel.textContent = item.name;
+        eggRateInput.value = cleanNum(state.eggPerUnitRate * state.eggUnitDivisor);
+        renderEggPills();
+        updateEggSyncedLine();
+        calcEggQ2P();
+        calcEggP2Q();
+      }
+
+      function updateEggSyncedLine() {
+        const p = state.eggPerUnitRate;
+        if (p <= 0) {
+          eggSyncedRates.textContent = 'Enter egg rate above';
+          return;
+        }
+        eggSyncedRates.textContent = `₹${cleanNum(p)}/egg • ₹${cleanNum(p * 12)}/dozen • ₹${cleanNum(p * 30)}/tray`;
+      }
+
+      // Egg Rate Unit Switch (1 / 12 / 30)
+      document.querySelectorAll('[data-egg-unit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const div = Number(btn.dataset.eggUnit) || 1;
+          state.eggUnitDivisor = div;
+          document.querySelectorAll('[data-egg-unit]').forEach((b) => {
+            b.classList.toggle('active-amber', Number(b.dataset.eggUnit) === div);
+          });
+          if (state.eggPerUnitRate > 0) {
+            eggRateInput.value = cleanNum(state.eggPerUnitRate * div);
+          }
+        });
+      });
+
+      eggRateInput.addEventListener('input', () => {
+        const entered = posNum(eggRateInput.value);
+        state.eggPerUnitRate = entered / state.eggUnitDivisor;
+
+        const match = state.eggRates.find(
+          (e) => e.id === state.selectedEggId && Math.abs(Number(e.rate) - state.eggPerUnitRate) < 0.001
+        );
+        if (!match) {
+          state.selectedEggId = null;
+          renderEggPills();
+        }
+
+        updateEggSyncedLine();
+        calcEggQ2P();
+        calcEggP2Q();
+      });
+
+      // Eggs Sub-Tabs
+      document.querySelectorAll('[data-egg-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.eggTab;
+          state.eggSubTab = tab;
+          document.querySelectorAll('[data-egg-tab]').forEach((b) => {
+            b.classList.toggle('active-eggs', b.dataset.eggTab === tab);
+          });
+          ['q2p', 'p2q'].forEach((t) => {
+            document.getElementById('egg-' + t).classList.toggle('active', t === tab);
+          });
+        });
+      });
+
+      /* --- Eggs Sub-Tab 1: Qty -> Price --- */
+      function calcEggQ2P() {
+        const rate = state.eggPerUnitRate;
+        const qty = Math.floor(posNum(eggQtyInput.value));
+
+        if (rate <= 0 || qty <= 0) {
+          eggQ2pTotal.textContent = '₹0';
+          eggQ2pSummary.textContent = rate <= 0 ? 'Enter egg rate first' : 'Enter egg quantity to calculate';
+          setBtnActive(eggQ2pAddBtn, false);
+          return;
+        }
+
+        const total = Math.round(qty * rate * 100) / 100;
+        const displayRs = Math.abs(total - Math.round(total)) < 0.01 ? fmtRs(Math.round(total), 0) : fmtRs(total, 2);
+
+        eggQ2pTotal.textContent = displayRs;
+        eggQ2pSummary.textContent = `${qty} ${qty === 1 ? 'egg' : 'eggs'} × ₹${cleanNum(rate)}`;
+        setBtnActive(eggQ2pAddBtn, true);
+      }
+
+      clearEggQtyBtn.addEventListener('click', () => {
+        eggQtyInput.value = '';
+        clearChipHighlights(eggQuickQty);
+        calcEggQ2P();
+        eggQtyInput.focus();
+      });
+
+      eggQtyMinus.addEventListener('click', () => {
+        clearChipHighlights(eggQuickQty);
+        const cur = Math.floor(posNum(eggQtyInput.value));
+        eggQtyInput.value = cur > 1 ? String(cur - 1) : '';
+        calcEggQ2P();
+      });
+
+      eggQtyPlus.addEventListener('click', () => {
+        clearChipHighlights(eggQuickQty);
+        const cur = Math.floor(posNum(eggQtyInput.value));
+        eggQtyInput.value = String(cur + 1);
+        calcEggQ2P();
+      });
+
+      eggQtyInput.addEventListener('input', () => {
+        clearChipHighlights(eggQuickQty);
+        calcEggQ2P();
+      });
+
+      eggQuickQty.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          clearChipHighlights(eggQuickQty);
+          chip.classList.add('chip-active');
+          eggQtyInput.value = chip.dataset.qty;
+          calcEggQ2P();
+        });
+      });
+
+      eggQ2pAddBtn.addEventListener('click', () => {
+        const rate = state.eggPerUnitRate;
+        const qty = Math.floor(posNum(eggQtyInput.value));
+        if (rate <= 0) {
+          toast('Enter egg rate first');
+          return;
+        }
+        if (qty <= 0) {
+          toast('Enter number of eggs first');
+          return;
+        }
+        const price = Math.round(qty * rate * 100) / 100;
+        addBillItem({
+          type: 'eggs',
+          name: state.selectedEggName || 'Eggs',
+          detail: `${qty} ${qty === 1 ? 'pc' : 'pcs'}`,
+          sub: `@ ₹${cleanNum(rate)}/egg`,
+          price: price
+        });
+      });
+
+      /* --- Eggs Sub-Tab 2: Price -> Qty --- */
+      function calcEggP2Q() {
+        const rate = state.eggPerUnitRate;
+        const budget = posNum(eggBudgetInput.value);
+
+        if (rate <= 0 || budget <= 0) {
+          eggP2qWhole.textContent = '—';
+          eggP2qCost.textContent = '₹0';
+          eggP2qReturn.textContent = '₹0';
+          setBtnActive(eggP2qAddBtn, false);
+          return;
+        }
+
+        const exact = budget / rate;
+        const whole = Math.floor(exact + 1e-9);
+        const cost = Math.round(whole * rate * 100) / 100;
+        const ret = Math.max(0, Math.round((budget - cost) * 100) / 100);
+
+        eggP2qWhole.textContent = `${whole} ${whole === 1 ? 'Egg' : 'Eggs'}`;
+        eggP2qCost.textContent = fmtRs(cost);
+        eggP2qReturn.textContent = fmtRs(ret);
+        setBtnActive(eggP2qAddBtn, whole > 0);
+      }
+
+      clearEggBudgetBtn.addEventListener('click', () => {
+        eggBudgetInput.value = '';
+        clearChipHighlights(eggQuickBudgets);
+        calcEggP2Q();
+        eggBudgetInput.focus();
+      });
+
+      eggBudgetInput.addEventListener('input', () => {
+        clearChipHighlights(eggQuickBudgets);
+        calcEggP2Q();
+      });
+
+      eggQuickBudgets.querySelectorAll('.chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          clearChipHighlights(eggQuickBudgets);
+          chip.classList.add('chip-active');
+          eggBudgetInput.value = chip.dataset.amt;
+          calcEggP2Q();
+        });
+      });
+
+      eggP2qAddBtn.addEventListener('click', () => {
+        const rate = state.eggPerUnitRate;
+        const budget = posNum(eggBudgetInput.value);
+        if (rate <= 0) {
+          toast('Enter egg rate first');
+          return;
+        }
+        if (budget <= 0) {
+          toast('Enter customer budget first');
+          return;
+        }
+        const whole = Math.floor((budget / rate) + 1e-9);
+        if (whole <= 0) {
+          toast('Budget is less than 1 egg');
+          return;
+        }
+        const cost = Math.round(whole * rate * 100) / 100;
+        addBillItem({
+          type: 'eggs',
+          name: state.selectedEggName || 'Eggs',
+          detail: `${whole} ${whole === 1 ? 'pc' : 'pcs'}`,
+          sub: `@ ₹${cleanNum(rate)}/egg`,
+          price: cost
+        });
+      });
+
+      /* =========================================================================
+         4. COMBINED CUSTOMER BILL & CHANGE CALCULATOR
+         ========================================================================= */
+      function addBillItem(entry) {
+        const item = {
+          id: 'b_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          type: entry.type,
+          name: entry.name,
+          detail: entry.detail,
+          sub: entry.sub,
+          price: entry.price
+        };
+        state.bill.push(item);
+        saveJSON(KEY_BILL, state.bill);
+        renderBill();
+        toast(`Added ${item.name} • ${item.detail}`);
+      }
+
+      function removeBillItem(id) {
+        state.bill = state.bill.filter((b) => b.id !== id);
+        saveJSON(KEY_BILL, state.bill);
+        renderBill();
+      }
+
+      function getGrandTotal() {
+        const sum = state.bill.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+        return Math.round(sum * 100) / 100;
+      }
+
+      function renderBill() {
+        const count = state.bill.length;
+        const grand = getGrandTotal();
+
+        billCountPill.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+        billGrandTotal.textContent = fmtRs(grand);
+
+        const empty = count === 0;
+        clearBillBtn.disabled = empty;
+        copyBillBtn.disabled = empty;
+        printBillBtn.disabled = empty;
+        if (empty) clearConfirmStrip.classList.remove('open');
+
+        if (empty) {
+          billListWrap.innerHTML = `<div class="bill-empty">No items yet. Tap <strong>+ Add to Bill</strong> above.</div>`;
+        } else {
+          const list = document.createElement('div');
+          list.className = 'bill-list';
+          state.bill.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'bill-item';
+            row.innerHTML = `
+              <div class="bi-left">
+                ${esc(item.name)} <span class="bi-detail">• ${esc(item.detail)}</span>
+              </div>
+              <div class="bi-right">
+                <span class="bi-price tabular">${fmtRs(item.price)}</span>
+                <button type="button" class="bi-del" aria-label="Remove ${esc(item.name)}">&times;</button>
+              </div>
+            `;
+            row.querySelector('.bi-del').addEventListener('click', () => removeBillItem(item.id));
+            list.appendChild(row);
+          });
+          billListWrap.innerHTML = '';
+          billListWrap.appendChild(list);
+        }
+
+        updateChange();
+      }
+
+      function updateChange() {
+        const grand = getGrandTotal();
+        const cash = posNum(cashInput.value);
+
+        changeBanner.classList.remove('idle', 'ok', 'short');
+
+        if (cash <= 0 || grand <= 0) {
+          changeBanner.classList.add('idle');
+          changeText.textContent = 'Change to Return';
+          changeValue.textContent = '₹0';
+          return;
+        }
+
+        const diff = Math.round((cash - grand) * 100) / 100;
+        if (diff >= 0) {
+          changeBanner.classList.add('ok');
+          changeText.textContent = diff === 0 ? 'Exact Cash Paid' : 'Change to Return';
+          changeValue.textContent = fmtRs(diff);
+        } else {
+          changeBanner.classList.add('short');
+          changeText.textContent = `Short by ${fmtRs(Math.abs(diff))}`;
+          changeValue.textContent = fmtRs(Math.abs(diff));
+        }
+      }
+
+      cashInput.addEventListener('input', updateChange);
+
+      document.querySelectorAll('#cashQuickChips .chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const val = chip.dataset.cash;
+          if (val === 'exact') {
+            const g = getGrandTotal();
+            cashInput.value = g > 0 ? cleanNum(g) : '';
+          } else {
+            cashInput.value = val;
+          }
+          updateChange();
+        });
+      });
+
+      // Clear Bill (Non-blocking inline confirmation)
+      clearBillBtn.addEventListener('click', () => {
+        if (state.bill.length > 0) clearConfirmStrip.classList.add('open');
+      });
+
+      cancelClearBtn.addEventListener('click', () => clearConfirmStrip.classList.remove('open'));
+
+      confirmClearBtn.addEventListener('click', () => {
+        state.bill = [];
+        saveJSON(KEY_BILL, []);
+        cashInput.value = '';
+        clearConfirmStrip.classList.remove('open');
+        renderBill();
+        toast('Bill cleared');
+      });
+
+      // Copy WhatsApp-ready Receipt (execCommand for iframe & offline compatibility)
+      copyBillBtn.addEventListener('click', () => {
+        if (state.bill.length === 0) return;
+        const grand = getGrandTotal();
+        const now = new Date().toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        const lines = [
+          '*KS MEAT MART*',
+          now,
+          '----------------------'
+        ];
+        state.bill.forEach((item, i) => {
+          lines.push(`${i + 1}. ${item.name} (${item.detail}) — ${fmtRs(item.price)}`);
+        });
+        lines.push('----------------------');
+        lines.push(`*GRAND TOTAL: ${fmtRs(grand)}*`);
+
+        const cash = posNum(cashInput.value);
+        if (cash > 0) {
+          const diff = Math.round((cash - grand) * 100) / 100;
+          lines.push(`Cash: ${fmtRs(cash)} | ${diff >= 0 ? 'Change' : 'Short by'}: ${fmtRs(Math.abs(diff))}`);
+        }
+        lines.push('Thank you! Visit again.');
+
+        const ta = document.createElement('textarea');
+        ta.value = lines.join('\n');
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+
+        toast(ok ? 'Bill copied for WhatsApp!' : 'Could not copy bill');
+      });
+
+      // Thermal Print Receipt (Text-Only KS MEAT MART Header — No Logo)
+      printBillBtn.addEventListener('click', () => {
+        if (state.bill.length === 0) return;
+        const grand = getGrandTotal();
+        const now = new Date().toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        let rows = '';
+        state.bill.forEach((item) => {
+          rows += `
+            <tr>
+              <td>${esc(item.name)}<br/><small>${esc(item.detail)} ${esc(item.sub)}</small></td>
+              <td class="num">${fmtRs(item.price)}</td>
+            </tr>
+          `;
+        });
+
+        const cash = posNum(cashInput.value);
+        let cashRows = '';
+        if (cash > 0) {
+          const diff = Math.round((cash - grand) * 100) / 100;
+          cashRows = `
+            <tr><td>Cash Received</td><td class="num">${fmtRs(cash)}</td></tr>
+            <tr><td>${diff >= 0 ? 'Change Returned' : 'Short By'}</td><td class="num">${fmtRs(Math.abs(diff))}</td></tr>
+          `;
+        }
+
+        printReceipt.innerHTML = `
+          <div class="pr-center pr-shop">KS MEAT MART</div>
+          <div class="pr-center">${now}</div>
+          <hr/>
+          <table>
+            <thead><tr><th>Item</th><th class="num">Amt</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <hr/>
+          <table>
+            <tr class="pr-grand"><td>GRAND TOTAL</td><td class="num">${fmtRs(grand)}</td></tr>
+            ${cashRows}
+          </table>
+          <hr/>
+          <div class="pr-center">Thank you for shopping at KS Meat Mart!</div>
+        `;
+        window.print();
+      });
+
+      /* =========================================================================
+         5. EDIT RATES MODAL (MEAT & EGGS ONLY — NO LOGO SECTION)
+         ========================================================================= */
+      function createRateRow(name, rate, placeholderRate, id) {
+        const row = document.createElement('div');
+        row.className = 'rate-edit-row';
+        row.dataset.id = id || ('r_' + Date.now() + '_' + Math.floor(Math.random() * 999));
+        row.innerHTML = `
+          <input type="text" class="m-input r-name" value="${esc(name)}" placeholder="Item name" />
+          <input type="number" inputmode="decimal" min="0" step="any" class="m-input r-val tabular" value="${rate !== '' ? cleanNum(rate) : ''}" placeholder="${placeholderRate}" />
+          <button type="button" class="bi-del" aria-label="Remove item">&times;</button>
+        `;
+        row.querySelector('.bi-del').addEventListener('click', () => row.remove());
+        return row;
+      }
+
+      function populateRatesModal() {
+        meatRatesEditor.innerHTML = '';
+        state.meatRates.forEach((m) => {
+          meatRatesEditor.appendChild(createRateRow(m.name, m.rate, '₹/kg', m.id));
+        });
+        eggRatesEditor.innerHTML = '';
+        state.eggRates.forEach((e) => {
+          eggRatesEditor.appendChild(createRateRow(e.name, e.rate, '₹/egg', e.id));
+        });
+        resetRatesConfirm.classList.remove('open');
+      }
+
+      function openRatesModal() {
+        populateRatesModal();
+        ratesModal.classList.add('open');
+      }
+
+      function closeRatesModal() {
+        ratesModal.classList.remove('open');
+      }
+
+      document.querySelectorAll('.open-rates-modal').forEach((btn) => {
+        btn.addEventListener('click', openRatesModal);
+      });
+
+      closeModalBtn.addEventListener('click', closeRatesModal);
+      ratesModal.addEventListener('click', (e) => {
+        if (e.target === ratesModal) closeRatesModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && ratesModal.classList.contains('open')) {
+          closeRatesModal();
+        }
+      });
+
+      addMeatRateRowBtn.addEventListener('click', () => {
+        const row = createRateRow('', '', '₹/kg');
+        meatRatesEditor.appendChild(row);
+        row.querySelector('.r-name').focus();
+      });
+
+      addEggRateRowBtn.addEventListener('click', () => {
+        const row = createRateRow('', '', '₹/egg');
+        eggRatesEditor.appendChild(row);
+        row.querySelector('.r-name').focus();
+      });
+
+      saveRatesBtn.addEventListener('click', () => {
+        const newMeat = [];
+        meatRatesEditor.querySelectorAll('.rate-edit-row').forEach((row) => {
+          const name = row.querySelector('.r-name').value.trim();
+          const rate = posNum(row.querySelector('.r-val').value);
+          if (name && rate > 0) newMeat.push({ id: row.dataset.id, name, rate });
+        });
+
+        const newEggs = [];
+        eggRatesEditor.querySelectorAll('.rate-edit-row').forEach((row) => {
+          const name = row.querySelector('.r-name').value.trim();
+          const rate = posNum(row.querySelector('.r-val').value);
+          if (name && rate > 0) newEggs.push({ id: row.dataset.id, name, rate });
+        });
+
+        if (newMeat.length === 0 || newEggs.length === 0) {
+          toast('Keep at least 1 meat & 1 egg item');
+          return;
+        }
+
+        state.meatRates = newMeat;
+        state.eggRates = newEggs;
+        saveJSON(KEY_MEAT_RATES, state.meatRates);
+        saveJSON(KEY_EGG_RATES, state.eggRates);
+
+        const meatMatch = state.meatRates.find((m) => m.id === state.selectedMeatId) || state.meatRates[0];
+        selectMeatPreset(meatMatch);
+
+        const eggMatch = state.eggRates.find((e) => e.id === state.selectedEggId) || state.eggRates[0];
+        selectEggPreset(eggMatch);
+
+        closeRatesModal();
+        toast('Daily rates saved!');
+      });
+
+      resetRatesBtn.addEventListener('click', () => resetRatesConfirm.classList.add('open'));
+      cancelResetRatesBtn.addEventListener('click', () => resetRatesConfirm.classList.remove('open'));
+      confirmResetRatesBtn.addEventListener('click', () => {
+        state.meatRates = JSON.parse(JSON.stringify(DEFAULT_MEAT_RATES));
+        state.eggRates  = JSON.parse(JSON.stringify(DEFAULT_EGG_RATES));
+        saveJSON(KEY_MEAT_RATES, state.meatRates);
+        saveJSON(KEY_EGG_RATES, state.eggRates);
+        selectMeatPreset(state.meatRates[0]);
+        selectEggPreset(state.eggRates[0]);
+        populateRatesModal();
+        toast('Default rates restored');
+      });
+
+      /* =========================================================================
+         6. INITIALIZATION (NO DEFAULT WEIGHTS, BUDGETS, OR EGG QUANTITIES)
+         ========================================================================= */
+      function init() {
+        // Ensure all weight, budget, price, and quantity inputs start completely empty
+        mW2pKg.value         = '';
+        mW2pGrams.value      = '';
+        mP2wBudget.value     = '';
+        mWtpWeight.value     = '';
+        mWtpPrice.value      = '';
+        eggQtyInput.value    = '';
+        eggBudgetInput.value = '';
+        cashInput.value      = '';
+
+        // Select first Meat & Egg rate presets only (rates populate, weights stay empty)
+        selectMeatPreset(state.meatRates[0] || DEFAULT_MEAT_RATES[0]);
+        selectEggPreset(state.eggRates[0] || DEFAULT_EGG_RATES[0]);
+
+        // Compute clean empty-state displays
+        calcMeatW2P();
+        calcMeatP2W();
+        calcMeatWtp();
+        calcEggQ2P();
+        calcEggP2Q();
+        renderBill();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
